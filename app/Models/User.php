@@ -1,0 +1,164 @@
+<?php
+
+namespace App\Models;
+
+use App\Custom\ErrorRequest;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\HasApiTokens;
+use Spatie\Permission\Traits\HasRoles;
+
+class User extends Authenticatable
+{
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
+
+    /**
+     * The attributes that are mass assignable.
+     *
+     * @var array<int, string>
+     */
+    protected $guarded = [
+        // 'name',
+        // 'surnames',
+        // 'username',
+        // 'password',
+        // 'employee_type_id',
+        // 'cell_phone_number',
+        // 'birthdate',
+        // 'start_date',
+        // 'branch_office_id',
+        // 'branch_office_number',
+        // 'segment',
+        'key_phone',
+        'remember_token',
+        'username_verified_at',
+    ];
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var array<int, string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+        // 'username_verified_at',
+        'key_phone',
+        'created_at',
+        'updated_at',
+        'deleted_at',
+    ];
+
+    /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'username_verified_at' => 'datetime',
+        'birthdate' => 'datetime:Y-m-d',
+        'start_date' => 'datetime:Y-m-d',
+    ];
+
+    protected $with = [
+        'branch_office',
+        'employee_type',
+        'roles'
+    ];
+
+    /**
+     * hacer una validación interna de que si es x type de usuario se le van a quitar permisos, 
+     * https://spatie.be/docs/laravel-permission/v4/basic-usage/direct-permissions
+     */
+
+    /**
+     * Se encarga de crear un nuevo registro en la base de datos
+     * hay que tener en cuanta que debemos agregar el numero de la sucursal
+     */
+    public static function store(array $data)
+    {
+        $user = new User($data);
+        $user->branch_office_number = $user->branch_office->number;
+        array_key_exists('role', $data) ? $user->assignRole($data['role']) : $user->assignRole('empleado');
+        $user->save();
+        $user->unsetRelation('branch_office');
+        return $user;
+    }
+
+    /**
+     * Actualiza el registro en la base de datos
+     * hay que tener en cuanta que debemos actualizar el numero de la sucursal
+     */
+    public function updateModel(array $data)
+    {
+        $this->fill($data);
+        if ($this->isDirty('branch_office_id')) {
+            $this->branch_office_number = $this->branch_office->number;
+        }
+        //esta instruccion elimina los roles anteriores y activa solamente los del array
+        array_key_exists('role', $data) ? $this->syncRoles($data['role']) : '';
+        $this->save();
+        //quitamos las relaciones ya que al actualizarlas no coinciden
+        $this->unsetRelations(['branch_office', 'employee_type']);
+        return $this;
+    }
+
+    /**
+     * Interact with the user's first name.
+     * https://laravel.com/docs/9.x/eloquent-mutators#defining-a-mutator
+     * @return \Illuminate\Database\Eloquent\Casts\Attribute
+     */
+    protected function password(): Attribute
+    {
+        return Attribute::make(
+            // get: fn ($value) => $value, ?? no afecta si va o no
+            set: fn ($value) => Hash::make($value),
+        );
+    }
+
+    /** 
+     * METHODS 
+     */
+    function assertKeyPhone(string $key_phone): void
+    {
+        if (is_null($this->username_verified_at)) { // es la primera vez que inicia sesión
+            $this->key_phone = $key_phone;
+            $this->username_verified_at = now();
+            $this->save();
+        } else if ($this->key_phone != $key_phone) {
+            ErrorRequest::genericErrors([
+                'La key de tu dispositivo no coincide con la firmada el primer día de inicio de sesión'
+            ], 'Login Error');
+        }
+    }
+
+    /**
+     * Relationships
+     */
+
+    /**
+     * Get the branch_office that owns the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function branch_office(): BelongsTo
+    {
+        return $this->belongsTo(BranchOffice::class);
+    }
+
+    /**
+     * Get the employee_type that owns the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function employee_type(): BelongsTo
+    {
+        return $this->belongsTo(EmployeeType::class);
+    }
+}

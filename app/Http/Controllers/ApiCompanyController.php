@@ -1,0 +1,68 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Custom\HandleResponse;
+use App\Http\Requests\CompanyRequest;
+use App\Models\Company;
+
+class ApiCompanyController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function index()
+    {
+        return HandleResponse::indexJson('Get all companies v23.9.1', Company::paginate(50));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\Response
+     */
+    public function store(CompanyRequest $request)
+    {
+        $company = Company::create($request->validated());
+        return HandleResponse::storeJson('Stores new company v23.9.1', $company);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Company  $company
+     * @return \Illuminate\Http\Response
+     */
+    public function show(Company $company)
+    {
+        return HandleResponse::showJson('Shows specific company v23.9.1', $company);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Company  $company
+     * @return \Illuminate\Http\Response
+     */
+    public function update(CompanyRequest $request, Company $company)
+    {
+        $company->update($request->validated());
+        return HandleResponse::updateJson('Updates existing company v23.9.1', $company);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Company  $company
+     * @return \Illuminate\Http\Response
+     */
+    public function destroy(Company $company)
+    {
+        $company->delete();
+        return HandleResponse::deleteJson('Deletes specific company v23.9.1', $company->id);
+    }
+}

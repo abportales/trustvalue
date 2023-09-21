@@ -1,0 +1,70 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
+
+class RolesSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     *
+     * @return void
+     */
+    public function run()
+    {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0');
+        DB::table('permissions')->truncate();
+        DB::table('roles')->truncate();
+        DB::table('role_has_permissions')->truncate();
+
+        $administrator = Role::create(['name' => 'administrador']);
+        $employee = Role::create(['name' => 'empleado']);
+
+        //companies
+        Permission::create(['name' => 'companies.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'companies.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'companies.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'companies.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'companies.destroy'])->syncRoles([$administrator]);
+
+        //regions
+        Permission::create(['name' => 'regions.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'regions.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'regions.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'regions.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'regions.destroy'])->syncRoles([$administrator]);
+
+        //brands
+        Permission::create(['name' => 'brands.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'brands.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'brands.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'brands.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'brands.destroy'])->syncRoles([$administrator]);
+
+        //branch-offices
+        Permission::create(['name' => 'branch-offices.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'branch-offices.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'branch-offices.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'branch-offices.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'branch-offices.destroy'])->syncRoles([$administrator]);
+
+        //users
+        Permission::create(['name' => 'users.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'users.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'users.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'users.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'users.destroy'])->syncRoles([$administrator]);
+
+        //employee-types
+        Permission::create(['name' => 'employee-types.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'employee-types.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'employee-types.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'employee-types.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'employee-types.destroy'])->syncRoles([$administrator]);
+    }
+}

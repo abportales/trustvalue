@@ -1,0 +1,42 @@
+<?php
+
+use App\Http\Controllers\ApiAuthController;
+use App\Http\Controllers\ApiBranchOfficeController;
+use App\Http\Controllers\ApiBrandController;
+use App\Http\Controllers\ApiCompanyController;
+use App\Http\Controllers\ApiEmployeeTypeController;
+use App\Http\Controllers\ApiRegionController;
+use App\Http\Controllers\ApiUserController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+// in a routes file
+
+/** Auth */
+Route::post('/login', [ApiAuthController::class, 'login']);
+
+Route::group(['middleware' => ['auth:sanctum']], function () {
+    /** Auth */
+    Route::get('logout', [ApiAuthController::class, 'logout']);
+
+    //Cruds protegidos por permisos
+    Route::group(['middleware' => ['permission']], function () {
+        //full Apis
+        Route::apiResource('companies', ApiCompanyController::class);
+        Route::apiResource('brands', ApiBrandController::class);
+        Route::apiResource('regions', ApiRegionController::class);
+        Route::apiResource('branch-offices', ApiBranchOfficeController::class);
+        Route::apiResource('employee-types', ApiEmployeeTypeController::class);
+        Route::apiResource('users', ApiUserController::class);
+    });
+});
