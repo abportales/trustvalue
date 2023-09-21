@@ -16,13 +16,15 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RolesSeeder::class);
         $this->call(LawHolidaysSeeder::class);
-        
+
         // <<<<< starts seeder just for testing >>>>
-        $this->call(CompaniesSeeder::class);
-        $this->call(BrandsSeeder::class);
-        $this->call(RegionsSeeder::class);
-        $this->call(BranchOfficesSeeder::class);
-        $this->call(EmployeeTypesSeeder::class);
+        if (env('APP_ENV') == 'local') {
+            $this->call(CompaniesSeeder::class);
+            $this->call(BrandsSeeder::class);
+            $this->call(RegionsSeeder::class);
+            $this->call(BranchOfficesSeeder::class);
+            $this->call(EmployeeTypesSeeder::class);
+        }
         $this->call(UsersSeeder::class);
     }
 }

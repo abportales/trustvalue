@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Custom\HandleResponse;
+use App\Http\Requests\LaboralAttendanceRequest;
 use App\Models\LaboralAttendance;
-use Illuminate\Http\Request;
 
 class ApiLaboralAttendanceController extends Controller
 {
@@ -12,9 +13,11 @@ class ApiLaboralAttendanceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(LaboralAttendanceRequest $request)
     {
-        //
+        $title = empty($request->validated()) ? 'Gets all laboral attendances v23.9.2' : 'Gets all laboral attendances by employee v23.9.2';
+        $data = LaboralAttendance::byUser($request->validated(), $title);
+        return HandleResponse::indexJson($title, $data);
     }
 
     /**
@@ -23,9 +26,11 @@ class ApiLaboralAttendanceController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(LaboralAttendanceRequest $request)
     {
-        //
+        $title = 'Stores a new laboral attendance v23.9.2';
+        $data = LaboralAttendance::storeModel($request, $request->validated(), $title);
+        return HandleResponse::storeJson($title, $data);
     }
 
     /**
@@ -36,7 +41,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function show(LaboralAttendance $laboralAttendance)
     {
-        //
+        return HandleResponse::showJson('Shows a specific laboral attendances v23.9.2', $laboralAttendance);
     }
 
     /**
@@ -46,9 +51,11 @@ class ApiLaboralAttendanceController extends Controller
      * @param  \App\Models\LaboralAttendance  $laboralAttendance
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, LaboralAttendance $laboralAttendance)
+    public function update(LaboralAttendanceRequest $request, LaboralAttendance $laboralAttendance)
     {
-        //
+        $title = 'Updates an existing laboral attendance v23.9.2';
+        $data = $laboralAttendance->updateModel($request, $request->validated(), $title);
+        return HandleResponse::storeJson($title, $data);
     }
 
     /**
@@ -59,6 +66,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function destroy(LaboralAttendance $laboralAttendance)
     {
-        //
+        $laboralAttendance->delete();
+        return HandleResponse::deleteJson('Deletes a specific laboral attendances v23.9.2', $laboralAttendance->id);
     }
 }

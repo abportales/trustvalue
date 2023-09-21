@@ -16,7 +16,8 @@ return new class extends Migration
         Schema::create('laboral_attendances', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->nullable()->constrained('users')->nullOnDelete();
-            $table->date('date')->nullable();
+            $table->timestamp('start_work_day')->nullable();
+            $table->timestamp('end_work_day')->nullable();
             $table->string('latitude', 25)->nullable();
             $table->string('longitude', 25)->nullable();
             $table->timestamps();

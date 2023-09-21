@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -160,5 +161,15 @@ class User extends Authenticatable
     public function employee_type(): BelongsTo
     {
         return $this->belongsTo(EmployeeType::class);
+    }
+
+    /**
+     * Get all of the laboral_attendances for the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function laboral_attendances(): HasMany
+    {
+        return $this->hasMany(LaboralAttendance::class);
     }
 }

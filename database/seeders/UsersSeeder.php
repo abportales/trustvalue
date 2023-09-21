@@ -20,10 +20,13 @@ class UsersSeeder extends Seeder
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
         DB::table('users')->truncate();
         //omitimos el  Hash::make('atv'), porque creamos el mutator en el modelo.
-        User::create(['name' => 'TV_administrador', 'username' => 'tv_admin', 'password' => 'atv'])
+        $password = config('services.admin.password');
+        User::create(['name' => 'Trust_Value_Administrador', 'username' => 'tv_admin', 'password' => $password])
             ->assignRole('administrador');
-        User::create(['name' => 'operador', 'username' => 'tv_ope', 'password' => 'atv'])
-            ->assignRole('empleado');
-        User::factory()->count(48)->create();
+        if (env('APP_ENV') == 'local') {
+            User::create(['name' => 'operador', 'username' => 'tv_ope', 'password' => 'atv'])
+                ->assignRole('empleado');
+            User::factory()->count(48)->create();
+        }
     }
 }

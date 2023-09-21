@@ -5,6 +5,7 @@ use App\Http\Controllers\ApiBranchOfficeController;
 use App\Http\Controllers\ApiBrandController;
 use App\Http\Controllers\ApiCompanyController;
 use App\Http\Controllers\ApiEmployeeTypeController;
+use App\Http\Controllers\ApiLaboralAttendanceController;
 use App\Http\Controllers\ApiRegionController;
 use App\Http\Controllers\ApiUserController;
 use Illuminate\Support\Facades\Route;
@@ -38,5 +39,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('branch-offices', ApiBranchOfficeController::class);
         Route::apiResource('employee-types', ApiEmployeeTypeController::class);
         Route::apiResource('users', ApiUserController::class);
+        Route::apiResource('laboral-attendances', ApiLaboralAttendanceController::class);
     });
 });

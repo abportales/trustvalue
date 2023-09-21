@@ -28,7 +28,7 @@ class BrandRequest extends FormRequest
     {
         $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
         return [
-            'name' => [$flexRule, 'string', 'max:100', Rule::unique('brand', 'name')->whereNull('deleted_at')],
+            'name' => [$flexRule, 'string', 'max:100', Rule::unique('brands', 'name')->whereNull('deleted_at')],
             'company_id' => [$flexRule, 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
             'description' => ['nullable', 'string', 'max:255'],
             'color' => ['nullable', 'string', 'max:25'],
