@@ -15,8 +15,7 @@ class ApiAuthController extends Controller
      */
     public function login(AuthRequest $request)
     {
-        $title = 'Login v23.9.2';
-
+        $title = 'Login v23.9.3';
         if (Auth::attempt($request->except('key_phone'))) {
             $user = Auth::user();
             //enviamos solamente el valor del arreglo (y no el arreglo asociativo)
@@ -25,17 +24,17 @@ class ApiAuthController extends Controller
             //obtenemos el nombre del rol de la primera posición que retorna el arreglo, si no existe regresamos el error.
             $role = data_get($user->getRoleNames(), '0', 'El usuario no tiene un rol asignado.');
             // $user->getRoleNames()[0];
+            return response()->json([
+                'status' => 1,
+                'title' => $title,
+                'message' => 'Autenticación exitosa',
+                'bearer_token' => $token,
+                'role' => $role,
+                'profile' => $user,
+            ], Response::HTTP_OK);
         } else {
-            HandleResponse::authFailJson($title);
+            return HandleResponse::authFailJson($title);
         }
-        return response()->json([
-            'status' => 1,
-            'title' => $title,
-            'message' => 'Autenticación exitosa',
-            'bearer_token' => $token,
-            'role' => $role ?? '',
-            'profile' => $user,
-        ], Response::HTTP_OK);
     }
 
     public function logout(Request $request)

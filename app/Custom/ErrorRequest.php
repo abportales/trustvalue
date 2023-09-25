@@ -47,21 +47,6 @@ class ErrorRequest
     }
 
     /**
-     * Validacion para fecha, cuando recibimos fecha de inicio y final, revisar que la inicial no sea mayor que la final
-     */
-    public static function assertStartAndEndDate($request, $title)
-    {
-        if ($request->has('start_date') && $request->has('end_date')) {
-            $date1 = Carbon::createFromFormat('Y-m-d', $request->start_date);
-            $date2 = Carbon::createFromFormat('Y-m-d', $request->end_date);
-            if ($date1->gt($date2)) { //gt = greater than
-                return self::genericErrors(['Fecha de inicio es mayor a la fecha final'], $title);
-            }
-        }
-        // return null;
-    }
-
-    /**
      * método encargado de manejar el catch de errores al importar archivos de excel.
      */
     public static function handleImportErrors($e, string $title): void

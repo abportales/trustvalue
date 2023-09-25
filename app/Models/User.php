@@ -62,7 +62,7 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
-        'username_verified_at' => 'datetime',
+        'username_verified_at' => 'datetime:Y-m-d H:i:s',
         'birthdate' => 'datetime:Y-m-d',
         'start_date' => 'datetime:Y-m-d',
     ];
@@ -173,3 +173,5 @@ class User extends Authenticatable
         return $this->hasMany(LaboralAttendance::class);
     }
 }
+
+

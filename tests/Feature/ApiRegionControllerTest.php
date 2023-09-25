@@ -8,22 +8,14 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-class ApiUsersTest extends TestCase
+class ApiRegionControllerTest extends TestCase
 {
-    const TABLES_NAME = 'users';
+    const TABLES_NAME = 'regions';
     protected static $id = 1;
     protected static $data = [
         'name' => 'name_test',
-        'surnames' => 'surnames_test',
-        'password' => 'atv',
-        'email' => 'email@test.com',
-        'birthdate' => '1989-11-12',
-        'company' => 'company_test',
-        'segment_id' => 50,
-        'branch_office_id' => 50,
-        'latitude' => '-65.203477',
-        'longitude' => '-53.538698',
-        'role' => 'administrador',
+        'brand_id' => 99,
+        'description' => 'description_test'
     ];
 
     /**
@@ -32,74 +24,43 @@ class ApiUsersTest extends TestCase
     public function store_error_data_empty()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->post('/api/users', [], ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/regions', [], ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee("El campo segment id es obligatorio.")
-            ->assertSee("El campo branch office id es obligatorio.")
-            ->assertSee("El campo name es obligatorio.")
-            ->assertSee("El campo surnames es obligatorio.")
-            ->assertSee("El campo password es obligatorio.")
-            ->assertSee("El campo email es obligatorio.")
-            ->assertSee("El campo company es obligatorio.")
-            ->assertSee("El campo latitude es obligatorio.")
-            ->assertSee("El campo longitude es obligatorio.")
+            ->assertSee('El campo name es obligatorio.')
+            ->assertSee('El campo brand id es obligatorio.')
             ->assertStatus(Response::HTTP_OK);
     }
 
     /**
-     * error. @test
+     * store error. @test
      * @depends store_error_data_empty
      */
-    public function store_error_foreign_does_not_exists()
+    public function store_error_foreign_keys_does_not_exists()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/regions', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee('El campo segment id seleccionado no existe.')
-            ->assertSee('El campo branch office id seleccionado no existe.')
+            ->assertSee('El campo brand id seleccionado no existe.')
             ->assertStatus(Response::HTTP_OK);
     }
 
     /**
      * store normal. @test
-     * @depends store_error_foreign_does_not_exists
+     * @depends store_error_foreign_keys_does_not_exists
      */
     public function store_ok()
     {
-        self::$data['segment_id'] = 14;
-        self::$data['branch_office_id'] = 12;
+        self::$data['brand_id'] = 1;
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/regions', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful store!')
             ->assertSee('name_test')
-            ->assertSee('surnames_test')
-            ->assertSee('email@test.com')
-            ->assertSee('1989-11-12')
-            ->assertSee('company_test')
-            ->assertSee(14)
-            ->assertSee(12)
-            ->assertSee('-65.203477')
-            ->assertSee('-53.538698')
-            ->assertSee('administrador')
+            ->assertSee('description_test')
             ->assertStatus(Response::HTTP_CREATED);
-    }
-
-    /**
-     * store error. @test
-     * @depends store_ok
-     */
-    public function store_error_email_already_exists()
-    {
-        //2. When => Cuando, realizamos dicha accion
-        $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
-        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
-        $response
-            ->assertSee('El valor del campo email ya est')
-            ->assertStatus(Response::HTTP_OK);
     }
 
     /**
@@ -108,7 +69,7 @@ class ApiUsersTest extends TestCase
     public function store_forbidden_for_employee()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->post('/api/regions', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -122,7 +83,7 @@ class ApiUsersTest extends TestCase
     {
         self::$id = DB::table(self::TABLES_NAME)->latest()->first()->id;
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users/' . self::$id, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/regions/' . self::$id, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
@@ -137,7 +98,7 @@ class ApiUsersTest extends TestCase
     public function show_forbidden_for_employee()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users/' . self::$id, ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->get('/api/regions/' . self::$id, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -153,12 +114,12 @@ class ApiUsersTest extends TestCase
             'name' => 'name_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->put('/api/regions/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
             ->assertSee('name_test_updated')    //campo nuevo
-            ->assertSee('surnames_test')        //campo anterior
+            ->assertSee('description_test')     //campo anterior
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -172,7 +133,7 @@ class ApiUsersTest extends TestCase
             'name' => 'name_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->put('/api/regions/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -186,35 +147,18 @@ class ApiUsersTest extends TestCase
     {
         $updated_data = [
             'name' => 'name_test_again',
-            'surnames' => 'surnames_test_updated',
-            'password' => 'atv',
-            'email' => 'email2@test.com',
-            'birthdate' => '1989-11-14',
-            'company' => 'company_test_updated',
-            'segment_id' => 10,
-            'branch_office_id' => 11,
-            'latitude' => '-65.203488',
-            'longitude' => '-53.538677',
-            'role' => 'operador',
+            'brand_id' => 2,
+            'description' => 'description_updated'
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->put('/api/regions/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
             ->assertSee('name_test_again')
-            ->assertSee('surnames_test_updated')
-            ->assertSee('email2@test.com')
-            ->assertSee('1989-11-14')
-            ->assertSee('company_test_updated')
-            ->assertSee(10)
-            ->assertSee(11)
-            ->assertSee('-65.203488')
-            ->assertSee('-53.538677')
-            ->assertSee('operador')
+            ->assertSee('description_updated')
             ->assertStatus(Response::HTTP_OK);
     }
-
 
     /**
      * Datatables error. @test
@@ -223,7 +167,7 @@ class ApiUsersTest extends TestCase
     public function index_datatables_forbidden_for_employee()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users', ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->get('/api/regions', ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -236,7 +180,22 @@ class ApiUsersTest extends TestCase
     public function index_datatables_ok()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/regions?page=2', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('name_test_again')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
+    public function index_datatables_ok_with_filters()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        //este 2 es por el region id actualizado
+        $response = $this->get('/api/regions?brand_id=2', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')
@@ -250,7 +209,7 @@ class ApiUsersTest extends TestCase
     public function delete_forbidden_for_employee()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->delete('/api/users/' . self::$id, [], ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->delete('/api/regions/' . self::$id, [], ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -263,7 +222,7 @@ class ApiUsersTest extends TestCase
     public function delete_ok()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->delete('/api/users/' . self::$id, [], ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->delete('/api/regions/' . self::$id, [], ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful delete!')

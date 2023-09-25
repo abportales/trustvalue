@@ -23,12 +23,12 @@ class Company extends Model
     protected $guarded = [];
 
     /**
-     * Get all of the branch_offices for the Company
+     * Get all of the brands for the Company
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function branch_offices(): HasMany
+    public function brands(): HasMany
     {
-        return $this->hasMany(BranchOffice::class);
+        return $this->hasMany(Brand::class);
     }
 }

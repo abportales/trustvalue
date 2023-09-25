@@ -23,6 +23,19 @@ class Brand extends Model
     protected $with = ['company'];
 
     /**
+     * Si se especifica la compañia, solo regresa las marcas pertenecientes a esa compañia
+     */
+    static function indexWithFilters(array $data)
+    {
+        if (array_key_exists('company_id', $data)) {
+            $company = Company::find($data['company_id']);
+            return $company->brands()->paginate(50);
+        } else {
+            return Brand::paginate(50);
+        }
+    }
+
+    /**
      * Get the company that owns the Brand
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo

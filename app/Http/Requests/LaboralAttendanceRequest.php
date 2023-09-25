@@ -29,6 +29,9 @@ class LaboralAttendanceRequest extends FormRequest
         if ($this->getMethod() == 'GET') { //index
             return [
                 'user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                'brand_id' => ['sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
+                'start_date' => 'sometimes|date|date_format:Y-m-d|before_or_equal:end_date',
+                'end_date' => 'sometimes|date|date_format:Y-m-d|after_or_equal:start_date',
             ];
         } else {
             $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';

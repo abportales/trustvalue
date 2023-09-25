@@ -18,7 +18,7 @@ class Geolocation
     ): bool {
         $distance = self::getDistanceBetweenTwoCoordinates($branch_office->latitude, $branch_office->longitude, $latitude, $longitude);
 
-        // Definir el radio permitido en metros
+        //radio permitido en metros
         $allowed_radius = 50;
         // Verificar si la distancia está dentro del radio permitido
         if ($distance > $allowed_radius) {

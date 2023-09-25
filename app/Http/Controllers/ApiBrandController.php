@@ -13,9 +13,11 @@ class ApiBrandController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(BrandRequest $request)
     {
-        return HandleResponse::indexJson('Gets all brands v23.9.1', Brand::paginate(50));
+        $title = Empty($request->validated()) ? 'Gets all brands v23.9.3' : 'Gets all brands by company v23.9.3';
+        $data = Brand::indexWithFilters($request->validated(), $title);
+        return HandleResponse::indexJson($title, $data);
     }
 
     /**
