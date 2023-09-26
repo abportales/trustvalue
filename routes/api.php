@@ -5,6 +5,7 @@ use App\Http\Controllers\ApiBranchOfficeController;
 use App\Http\Controllers\ApiBrandController;
 use App\Http\Controllers\ApiCompanyController;
 use App\Http\Controllers\ApiEmployeeTypeController;
+use App\Http\Controllers\ApiEvidenceController;
 use App\Http\Controllers\ApiLaboralAttendanceController;
 use App\Http\Controllers\ApiRegionController;
 use App\Http\Controllers\ApiUserController;
@@ -40,5 +41,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('employee-types', ApiEmployeeTypeController::class);
         Route::apiResource('users', ApiUserController::class);
         Route::apiResource('laboral-attendances', ApiLaboralAttendanceController::class);
+        Route::apiResource('evidences', ApiEvidenceController::class)->except('update');
+
+        /**
+         * Updates with files (convert put to post)
+         */
+        Route::post('evidences/{evidence}', [ApiEvidenceController::class, 'update'])->name('evidences.update');
     });
 });

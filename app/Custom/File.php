@@ -18,7 +18,7 @@ class File extends Model
      */
     public static function getPublicPath()
     {
-        return Storage::disk('public_files')->url('');
+        return Storage::disk('public_root')->url('');
     }
 
     /**
@@ -33,7 +33,7 @@ class File extends Model
         //se obtiene el nombre del archivo sin la ruta publica
         $filename = str_replace(self::getPublicPath(), '', $path_file);
         //se elimina archivo del almacenamiento publico
-        $removed = Storage::disk('public_files')->delete($filename);
+        $removed = Storage::disk('public_root')->delete($filename);
         return (' file: ' . $filename . ($removed ? ' removed' : ' not found'));
     }
 
@@ -48,14 +48,14 @@ class File extends Model
      */
     public static function createFile($file, $prev_name, $filename, $path)
     {
-        // Replace spaces with underscores
-        $label = preg_replace('/\s+/', '_', $filename);
         if (!empty($file)) {
+            // Replace spaces with underscores
+            $label = preg_replace('/\s+/', '_', $filename);
             // Get the file extension
             $oldExtension = $file->extension();
             $name = ($prev_name ? $prev_name . '_' : '') . Carbon::now()->timezone('America/Mexico_City')->format('Y_m_d_H_i_s') . '_' . $label . "." . $oldExtension;
             // Save file @param1: ruta, @param2: nombre, @param3: disk [local o public]
-            $file->storeAs($path . '/', $name, 'public');
+            $file->storeAs($path . '/', $name, 'public_root');
             return asset('storage/' . $path . '/' . $name); //la url completa del archivo
         }
         return '';
@@ -79,7 +79,7 @@ class File extends Model
             $oldExtension = $file->extension();
             $name = ($prev_name ? $prev_name . '_' : '') . Carbon::now()->timezone('America/Mexico_City')->format('Y_m_d_H_i_s') . '_' . $label . "." . $oldExtension;
             // Save file @param1: ruta, @param2: nombre, @param3: disk [local o public]
-            $file->storeAs($path . '/', $name, 'public');
+            $file->storeAs($path . '/', $name, 'public_root');
             return asset('storage/' . $path . '/' . $name); //la url completa del archivo
         }
         return '';
@@ -90,16 +90,16 @@ class File extends Model
      * para que pueda ser guardado en la BD
      *
      * @param Uploadedfile $file, archivo nuevo
-     * @param string $previous_file
-     * @param string $root_path
-     * @param string $prev_name
-     * @param string $filename
+     * @param string $prev_name, información a poner antes de la fecha
+     * @param string $filename, nombre que se le pondra al archivo
+     * @param string $path, ruta de las carpetas donde se guardara el archivo
+     * @param string $previous_file, archivo anterior que sera eliminado cuando el nuevo sea creado
      * @param array (string) $msg, La variable $msg debe ser un arrray
      * @return path, empty if something wrong
      */
-    public static function replace_file(UploadedFile $new_file, ?string $previous_file, string $root_path, string $prev_name, string $filename, &$msg)
+    public static function replace_file(UploadedFile $new_file, string $prev_name, string $filename, string $path, ?string $previous_file, &$msg)
     {
-        $path = self::createFile($new_file, $prev_name, $filename, $root_path);
+        $path = self::createFile($new_file, $prev_name, $filename, $path);
         if (!empty($path)) {
             //se obtiene el nombre del archivo sin la ruta publica, para eliminarlo
             $result = File::deleteFile($previous_file);

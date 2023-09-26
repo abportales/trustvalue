@@ -69,7 +69,8 @@ class LaboralAttendance extends Model
     }
 
     /**
-     * enviamos los datos para insertarlos directo y la petición para obtener los datos del usuario logeado
+     * enviamos la ubicación para validar y posteriormente guardar la hora de salida 
+     * la petición para obtener los datos del usuario logeado
      */
     function updateModel(Request $request, array $data, string $title): LaboralAttendance
     {

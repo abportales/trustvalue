@@ -73,5 +73,12 @@ class RolesSeeder extends Seeder
         Permission::create(['name' => 'laboral-attendances.show'])->syncRoles([$administrator]);
         Permission::create(['name' => 'laboral-attendances.update'])->syncRoles([$administrator, $employee]);
         Permission::create(['name' => 'laboral-attendances.destroy'])->syncRoles([$administrator]);
+
+        //evidences
+        Permission::create(['name' => 'evidences.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evidences.store'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'evidences.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evidences.update'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'evidences.destroy'])->syncRoles([$administrator]);
     }
 }
