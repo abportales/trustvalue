@@ -123,6 +123,18 @@ class User extends Authenticatable
         );
     }
 
+    /**
+     * Assert if the user is admin
+     * https://laravel.com/docs/9.x/eloquent-mutators#defining-a-mutator
+     * @return \Illuminate\Database\Eloquent\Casts\Attribute
+     */
+    protected function isAdmin(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => $this->getRoleNames()[0] == 'administrador' ?? false,
+        );
+    }
+
     /** 
      * METHODS 
      */
@@ -172,6 +184,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(LaboralAttendance::class);
     }
+
+    /**
+     * Get all of the announcements for the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function announcements(): HasMany
+    {
+        return $this->hasMany(Announcement::class, 'receiver_user_id', 'id');
+    }
 }
-
-

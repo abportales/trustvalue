@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiAnnouncementController;
 use App\Http\Controllers\ApiAuthController;
 use App\Http\Controllers\ApiBranchOfficeController;
 use App\Http\Controllers\ApiBrandController;
@@ -42,10 +43,12 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('users', ApiUserController::class);
         Route::apiResource('laboral-attendances', ApiLaboralAttendanceController::class);
         Route::apiResource('evidences', ApiEvidenceController::class)->except('update');
+        Route::apiResource('announcements', ApiAnnouncementController::class)->except('update');
 
         /**
          * Updates with files (convert put to post)
          */
         Route::post('evidences/{evidence}', [ApiEvidenceController::class, 'update'])->name('evidences.update');
+        Route::post('announcements/{announcement}', [ApiAnnouncementController::class, 'update'])->name('announcements.update');
     });
 });

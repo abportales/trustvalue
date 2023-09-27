@@ -62,7 +62,7 @@ class File extends Model
     }
 
     /**
-     * método para crea un archivo en la ruta publica (app/public/storage), el archivo sera creado con los parametros proporcionados
+     * Método para crear un archivo en la ruta publica (app/public/storage), el archivo sera creado con los parametros proporcionados
      * por defecto, despues del $prev_name se insertara la fecha con formato: ('Y_m_d_H_i_s') y luego el filename, en la $path especificada
      * @param file $file, si no viene retorna un string vacio, 
      * @param string $prev_name, para uso de algún identificador y tener ordenado
@@ -102,7 +102,7 @@ class File extends Model
         $path = self::createFile($new_file, $prev_name, $filename, $path);
         if (!empty($path)) {
             //se obtiene el nombre del archivo sin la ruta publica, para eliminarlo
-            $result = File::deleteFile($previous_file);
+            $result = self::deleteFile($previous_file);
             //si no esta vacio es porque elimino el archivo correctamente y se notifica
             if (!empty($result)) {
                 $msg[] = 'Status' . $result;
@@ -117,19 +117,19 @@ class File extends Model
      *
      * @param Uploadedfile $file, archivo nuevo
      * @param string $previous_file
-     * @param string $root_path
+     * @param string $path
      * @param string $prev_name
      * @param string $filename
      * @return string $msg
      */
-    public static function replace_fileWithOriginalName(UploadedFile $new_file, string $previous_file, string $root_path, string $prev_name, &$msg)
+    public static function replace_fileWithOriginalName(UploadedFile $new_file, string $prev_name, string $path, ?string $previous_file, &$msg)
     {
         $file = $new_file->getClientOriginalName();
         $filename = pathinfo($file, PATHINFO_FILENAME);
-        $path = self::createFile($new_file, $prev_name, $filename, $root_path);
+        $path = self::createFile($new_file, $prev_name, $filename, $path);
         if (!empty($path)) {
             //se obtiene el nombre del archivo sin la ruta publica, para eliminarlo
-            $msg[] = 'Status' . File::deleteFile($previous_file);
+            $msg[] = 'Status' . self::deleteFile($previous_file);
         }
         return $path ?? '';
     }
