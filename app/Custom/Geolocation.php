@@ -11,18 +11,21 @@ class Geolocation
      * Permite validar si las 2 ubicaciones estan dentro de una misma zona
      */
     static function assertItIsInTheZone(
-        BranchOffice $branch_office,
+        ?BranchOffice $branch_office,
         string $latitude,
         string $longitude,
         string $title
     ): bool {
+        if (is_null($branch_office)) {
+            ErrorRequest::genericErrors(['El usuario logeado no tiene una sucursal asignada, favor de contactar con el administador'], 'LaboralAttendance.geolocation');
+        }
         $distance = self::getDistanceBetweenTwoCoordinates($branch_office->latitude, $branch_office->longitude, $latitude, $longitude);
 
         //radio permitido en metros
-        $allowed_radius = 50;
+        $allowed_radius = config('constants.admin.allowed_radius');
         // Verificar si la distancia está dentro del radio permitido
         if ($distance > $allowed_radius) {
-            ErrorRequest::genericErrors(['No se puede registrar la petición, estas fuera del rango de tu sucursal'], $title);
+            ErrorRequest::genericErrors(["No se puede registrar la petición, debes estar almenos a {$allowed_radius}mts. de tu sucursal"], $title);
         }
         return true;
     }

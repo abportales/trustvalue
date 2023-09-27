@@ -11,9 +11,9 @@ class ApiAuthControllerTest extends TestCase
 {
     protected static $token = 1;
     protected static $data = [
-        'username' => 'bechtelar.audra',
+        'username' => 'kub.berenice',
         'password' => 'atv2',
-        'key_phone' => '6969',
+        'key_phone' => 'abc',
     ];
 
     /**
@@ -66,7 +66,7 @@ class ApiAuthControllerTest extends TestCase
      */
     public function login_ok_password()
     {
-        self::$data['key_phone'] = 'abc';
+        self::$data['key_phone'] = '6969';
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/login', self::$data);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
