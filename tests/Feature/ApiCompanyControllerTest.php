@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -15,6 +16,7 @@ class ApiCompanyControllerTest extends TestCase
     protected static $data = [
         'name' => 'name_test',
         'description' => 'description_test',
+        'image' => 'image_test',
     ];
 
     /**
@@ -35,6 +37,7 @@ class ApiCompanyControllerTest extends TestCase
      */
     public function store_ok()
     {
+        self::$data['image'] = UploadedFile::fake()->create('image.jpg');
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/companies', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -42,6 +45,7 @@ class ApiCompanyControllerTest extends TestCase
             ->assertSee('Successful store!')
             ->assertSee('name_test')
             ->assertSee('description_test')
+            ->assertSee('2023')
             ->assertStatus(Response::HTTP_CREATED);
     }
 
@@ -110,7 +114,7 @@ class ApiCompanyControllerTest extends TestCase
             'name' => 'name_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
@@ -129,7 +133,7 @@ class ApiCompanyControllerTest extends TestCase
             'name' => 'name_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->post('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -144,14 +148,16 @@ class ApiCompanyControllerTest extends TestCase
         $updated_data = [
             'name' => 'name_test_again',
             'description' => 'description_updated',
+            'image' => UploadedFile::fake()->create('image.jpg'),
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
             ->assertSee('name_test_again')
             ->assertSee('description_updated')
+            ->assertSee('2023')
             ->assertStatus(Response::HTTP_OK);
     }
 

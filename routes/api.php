@@ -8,6 +8,7 @@ use App\Http\Controllers\ApiCompanyController;
 use App\Http\Controllers\ApiEmployeeTypeController;
 use App\Http\Controllers\ApiEvidenceController;
 use App\Http\Controllers\ApiLaboralAttendanceController;
+use App\Http\Controllers\ApiQueryAttendanceController;
 use App\Http\Controllers\ApiRegionController;
 use App\Http\Controllers\ApiUserController;
 use Illuminate\Support\Facades\Route;
@@ -35,7 +36,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
     //Cruds protegidos por permisos
     Route::group(['middleware' => ['permission']], function () {
         //full Apis
-        Route::apiResource('companies', ApiCompanyController::class);
+        Route::apiResource('companies', ApiCompanyController::class)->except('update');
         Route::apiResource('brands', ApiBrandController::class);
         Route::apiResource('regions', ApiRegionController::class);
         Route::apiResource('branch-offices', ApiBranchOfficeController::class);
@@ -50,5 +51,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
          */
         Route::post('evidences/{evidence}', [ApiEvidenceController::class, 'update'])->name('evidences.update');
         Route::post('announcements/{announcement}', [ApiAnnouncementController::class, 'update'])->name('announcements.update');
+        Route::post('companies/{company}', [ApiCompanyController::class, 'update'])->name('companies.update');
+
+        /**
+         * Queries
+         */
+        Route::get('employees-daily-reason', [ApiQueryAttendanceController::class, 'EmployeesDailyReason'])->name('employees-daily-reason.query');
     });
 });

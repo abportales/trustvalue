@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Custom\Geolocation;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -33,6 +34,8 @@ class LaboralAttendance extends Model
     ];
 
     protected $with = ['user'];
+
+    protected $appends = ['reason'];
 
     /**
      * Consulta dependiendo de los filtros: marca, usuario, fechas inicio/fin
@@ -74,13 +77,25 @@ class LaboralAttendance extends Model
      */
     function updateModel(Request $request, array $data, string $title): LaboralAttendance
     {
-        //si falla esta validacion aborta con un json
+        //si falla esta validación aborta con un json
         Geolocation::assertItIsInTheZone($request->user()->branch_office, $data['latitude'], $data['longitude'], $title);
         $this->end_work_day = now();
         $this->save();
         return $this;
     }
 
+
+
+    /************************************************************** Atributos */
+    /**
+     * nos agrega un campo extra a las consultas, solo como motivo y al unir con otras tablas podamos apreciar y filtrar
+     */
+    protected function reason(): Attribute
+    {
+        return new Attribute(
+            get: fn () => 'Asistencia',
+        );
+    }
     /************************************************************** Local Scopes */
     /**
      * illuminate\database\eloquent\builder

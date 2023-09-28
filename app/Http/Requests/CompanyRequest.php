@@ -30,6 +30,7 @@ class CompanyRequest extends FormRequest
         return [
             'name' => [$flexRule, 'string', 'max:100', Rule::unique('companies', 'name')->whereNull('deleted_at')],
             'description' => ['nullable', 'string', 'max:255'],
+            'image' => ['nullable', 'file'],
         ];
     }
 

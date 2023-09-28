@@ -26,7 +26,7 @@ class ApiCompanyController extends Controller
      */
     public function store(CompanyRequest $request)
     {
-        $company = Company::create($request->validated());
+        $company = Company::storeModel($request->validated());
         return HandleResponse::storeJson('Stores new company v23.9.1', $company);
     }
 
@@ -50,8 +50,9 @@ class ApiCompanyController extends Controller
      */
     public function update(CompanyRequest $request, Company $company)
     {
-        $company->update($request->validated());
-        return HandleResponse::updateJson('Updates existing company v23.9.1', $company);
+        $msg = [];
+        $company->updateModel($request->validated(), $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates existing company v23.9.1', $company, $msg);
     }
 
     /**
@@ -62,7 +63,8 @@ class ApiCompanyController extends Controller
      */
     public function destroy(Company $company)
     {
-        $company->delete();
-        return HandleResponse::deleteJson('Deletes specific company v23.9.1', $company->id);
+        $msg = [];
+        $company->deleteModel($msg);
+        return HandleResponse::deleteJsonWithMsgs('Deletes specific company v23.9.1', $company->id, $msg);
     }
 }
