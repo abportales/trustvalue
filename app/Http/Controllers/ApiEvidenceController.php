@@ -27,8 +27,9 @@ class ApiEvidenceController extends Controller
      */
     public function store(EvidenceRequest $request)
     {
-        $data = Evidence::storeModel($request->validated(), $request->user()->id);
-        return HandleResponse::storeJson('Stores a new evidence v23.9.4', $data);
+        $title = 'Stores a new evidence v23.10.1';
+        $data = Evidence::storeModel($request->validated(), $request->user()->id, $title);
+        return HandleResponse::storeJson($title, $data);
     }
 
     /**

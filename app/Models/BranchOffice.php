@@ -64,4 +64,14 @@ class BranchOffice extends Model
     {
         return $this->hasMany(LaboralAttendance::class);
     }
+
+    /**
+     * Get all of the evidences for the BranchOffice
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function evidences(): HasMany
+    {
+        return $this->hasMany(Evidence::class);
+    }
 }

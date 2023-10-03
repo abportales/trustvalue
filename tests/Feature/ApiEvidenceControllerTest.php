@@ -9,7 +9,6 @@ use Tests\TestCase;
 
 class ApiEvidenceControllerTest extends TestCase
 {
-    const TABLES_NAME = 'evidences';
     protected static $id = 1;
     protected static $data = [
         'subject' => 'subject_test',
@@ -20,6 +19,12 @@ class ApiEvidenceControllerTest extends TestCase
         'audio' => 'audio_test',
         'video' => 'video_test',
     ];
+
+    /**
+     * SI FALLA ES PORQUE DEBE EXISTIR ALMENOS UN REGISTRO DE ASISTENCIA (LABORAL_ATTENDANCES)
+     * DEL USUARIO ADMINISTRADOR Y OTRO PARA EL EMP (ID 1 Y 2)
+     * para el caso de TOKEN_EMP_GENERIC este si no debe tener asistencias
+     */
 
     /**
      * store error. @test
@@ -48,6 +53,7 @@ class ApiEvidenceControllerTest extends TestCase
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/evidences', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        self::$id = $response->getOriginalContent()['data']['id'];
         $response
             ->assertSee('Successful store!')
             ->assertSee('subject_test')
@@ -61,12 +67,25 @@ class ApiEvidenceControllerTest extends TestCase
     }
 
     /**
+     * store error. @test
+     * @depends store_ok
+     */
+    public function store_error_employee_without_attendance()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/evidences', self::$data, ['Authorization' => env('TOKEN_EMP_GENERIC')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('El empleado no tiene registrada ninguna asistencia')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
      * Show normal. @test
      * @depends store_ok
      */
     public function show_ok()
     {
-        self::$id = DB::table(self::TABLES_NAME)->latest()->first()->id;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->get('/api/evidences/' . self::$id, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -202,6 +221,7 @@ class ApiEvidenceControllerTest extends TestCase
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/evidences', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        self::$id = $response->getOriginalContent()['data']['id'];
         $response
             ->assertSee('Successful store!')
             ->assertSee('subject_test_employee')
@@ -220,7 +240,6 @@ class ApiEvidenceControllerTest extends TestCase
      */
     public function update_ok_for_employee()
     {
-        self::$id = DB::table(self::TABLES_NAME)->where('subject', 'subject_test_employee')->first()->id;
         $updated_data = [
             'subject' => 'subject_test_again',
             'message' => 'message_updated',

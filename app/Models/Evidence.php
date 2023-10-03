@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Custom\ErrorRequest;
 use App\Custom\File;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -19,7 +20,7 @@ class Evidence extends Model
         'deleted_at',
     ];
 
-    protected $with = ['user'];
+    protected $with = ['branch_office', 'user'];
 
     protected $fillable = [
         'subject',
@@ -36,10 +37,13 @@ class Evidence extends Model
      * Store
      * Crea un nuevo registro y verifica que archivo viene en el request para almacenarlo
      */
-    static function storeModel(array $data, int $id): Evidence
+    static function storeModel(array $data, int $id, string $title): Evidence
     {
         $evidence = new Evidence($data);
         $evidence->user_id = $id;
+        //hacemos el optional por si algun caso extraño donde no tenga registrado ninguna asistencia, por lo tanto abortamos
+        $evidence->branch_office_id = optional($evidence->user->laboral_attendances())->latest()->first()->branch_office_id
+            ?? ErrorRequest::genericErrors(['El empleado no tiene registrada ninguna asistencia'], $title);
         if (array_key_exists('image_one', $data)) {
             $evidence->image_one = File::createFile($data['image_one'], '', "employee_$id" . '_image_one', self::PATH);
         }
@@ -56,6 +60,7 @@ class Evidence extends Model
             $evidence->video = File::createFile($data['video'], '', "employee_$id" . '_video', self::PATH);
         }
         $evidence->save();
+        $evidence->unSetRelations();
         return $evidence;
     }
 
@@ -107,5 +112,15 @@ class Evidence extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the branch_office that owns the Evidence
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function branch_office(): BelongsTo
+    {
+        return $this->belongsTo(BranchOffice::class);
     }
 }

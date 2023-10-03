@@ -118,7 +118,11 @@ class User extends Authenticatable
     }
 
     /**
-     * Interact with the user's first name.
+     * ATTRIBUTES
+     */
+    /**
+     * Cuando se quiera asignar el password de este modelo, vendra directamente a esta atributo
+     * hara la accion de aqui y asignara el valor.
      * https://laravel.com/docs/9.x/eloquent-mutators#defining-a-mutator
      * @return \Illuminate\Database\Eloquent\Casts\Attribute
      */
