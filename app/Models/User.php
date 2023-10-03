@@ -25,17 +25,6 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $guarded = [
-        // 'name',
-        // 'surnames',
-        // 'username',
-        // 'password',
-        // 'employee_type_id',
-        // 'cell_phone_number',
-        // 'birthdate',
-        // 'start_date',
-        // 'branch_office_id',
-        // 'branch_office_number',
-        // 'segment',
         'key_phone',
         'remember_token',
         'username_verified_at',
@@ -69,6 +58,8 @@ class User extends Authenticatable
 
     protected $with = [
         'branch_office',
+        'region',
+        'brand',
         'employee_type',
         'roles'
     ];
@@ -80,33 +71,49 @@ class User extends Authenticatable
 
     /**
      * Se encarga de crear un nuevo registro en la base de datos
-     * hay que tener en cuanta que debemos agregar el numero de la sucursal
+     * hay que tener en cuanta que debemos agregar el numero de la sucursal o la region segun sea el caso
+     * por la varible de limited_attendance
      */
     public static function store(array $data)
     {
         $user = new User($data);
-        $user->branch_office_number = $user->branch_office->number;
+        if ($user->limited_attendance) { //debe estar relacionado con la sucursal
+            $user->branch_office_number = $user->branch_office->number;
+            $user->region_id = null;
+            $user->brand_id = null;
+        } else { //puede estar relacionado con la region o con la marca
+            array_key_exists('brand_id', $data) ? $user->region_id = null : $user->brand_id = null;
+            $user->branch_office_id = null;
+            $user->branch_office_number = null;
+        }
         array_key_exists('role', $data) ? $user->assignRole($data['role']) : $user->assignRole('empleado');
         $user->save();
-        $user->unsetRelation('branch_office');
+        $user->unsetRelations();
         return $user;
     }
 
     /**
      * Actualiza el registro en la base de datos
-     * hay que tener en cuanta que debemos actualizar el numero de la sucursal
+     * hay que tener en cuanta que debemos actualizar el numero de la sucursal o la region segun sea el caso
+     * por la varible de limited_attendance
      */
     public function updateModel(array $data)
     {
         $this->fill($data);
-        if ($this->isDirty('branch_office_id')) {
+        if ($this->limited_attendance) { //debe estar relacionado con la sucursal
             $this->branch_office_number = $this->branch_office->number;
+            $this->region_id = null;
+            $this->brand_id = null;
+        } else {
+            array_key_exists('brand_id', $data) ? $this->region_id = null : $this->brand_id = null;
+            $this->branch_office_id = null;
+            $this->branch_office_number = null;
         }
         //esta instruccion elimina los roles anteriores y activa solamente los del array
         array_key_exists('role', $data) ? $this->syncRoles($data['role']) : '';
         $this->save();
         //quitamos las relaciones ya que al actualizarlas no coinciden
-        $this->unsetRelations(['branch_office', 'employee_type']);
+        $this->unsetRelations();
         return $this;
     }
 
@@ -173,6 +180,26 @@ class User extends Authenticatable
     public function employee_type(): BelongsTo
     {
         return $this->belongsTo(EmployeeType::class);
+    }
+
+    /**
+     * Get the region that owns the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class);
+    }
+
+    /**
+     * Get the brand that owns the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
     }
 
     /**

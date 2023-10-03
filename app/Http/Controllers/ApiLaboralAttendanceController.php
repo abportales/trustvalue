@@ -15,7 +15,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function index(LaboralAttendanceRequest $request)
     {
-        $title = empty($request->validated()) ? 'Gets all laboral attendances v23.9.2' : 'Gets all laboral attendances with filters v23.9.2';
+        $title = empty($request->validated()) ? 'Gets all laboral attendances v23.9.8' : 'Gets all laboral attendances with filters v23.9.8';
         $data = LaboralAttendance::indexWithFilters($request->validated(), $title);
         return HandleResponse::indexJson($title, $data);
     }
@@ -28,7 +28,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function store(LaboralAttendanceRequest $request)
     {
-        $title = 'Stores a new laboral attendance v23.9.6';
+        $title = 'Stores a new laboral attendance v23.9.8';
         $data = LaboralAttendance::storeModel($request, $request->validated(), $title);
         return HandleResponse::storeJson($title, $data);
     }
@@ -53,8 +53,8 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function update(LaboralAttendanceRequest $request, LaboralAttendance $laboralAttendance)
     {
-        $title = 'Updates field end_work_day for the current user logged  v23.9.7';
-        $data = $laboralAttendance->updateModel($request, $request->validated(), $title);
+        $title = 'Updates field end_work_day for the current user logged  v23.9.8';
+        $data = $laboralAttendance->updateModel($request->validated(), $title);
         return HandleResponse::updateJson($title, $data);
     }
 

@@ -15,7 +15,6 @@ class Evidence extends Model
     protected $table = 'evidences';
 
     protected $hidden = [
-        'created_at',
         'updated_at',
         'deleted_at',
     ];
@@ -25,6 +24,10 @@ class Evidence extends Model
     protected $fillable = [
         'subject',
         'message'
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     protected const PATH = 'evidences';

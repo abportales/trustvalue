@@ -21,8 +21,7 @@ class ApiQueryAttendanceController extends Controller
 
         $query = (new LaboralAttendance)->newQuery();
         if (array_key_exists('brand_id', $data)) {
-            $query->join('users', 'users.id', '=', 'laboral_attendances.user_id')
-                ->join('branch_offices', 'branch_offices.id', '=', 'users.branch_office_id')
+            $query->join('branch_offices', 'branch_offices.id', '=', 'laboral_attendances.branch_office_id')
                 ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
                 ->join('brands', 'brands.id', '=', 'regions.brand_id')
                 ->where('brands.id', $data['brand_id']);
@@ -32,6 +31,6 @@ class ApiQueryAttendanceController extends Controller
         }
         $query->betweenDates($data);
 
-        return HandleResponse::indexJson('Query employees daily reason v23.9.7', $query->paginate(50));
+        return HandleResponse::indexJson('Query employees daily reason v23.9.8', $query->paginate(50));
     }
 }

@@ -16,7 +16,7 @@ class ApiEvidenceController extends Controller
      */
     public function index()
     {
-        return HandleResponse::indexJson('Gets all evidences v23.9.4', Evidence::paginate(50));
+        return HandleResponse::indexJson('Gets all evidences v23.9.8', Evidence::latest()->paginate(50));
     }
 
     /**

@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LaboralAttendance extends Model
 {
@@ -26,6 +27,7 @@ class LaboralAttendance extends Model
         'user_id',
         'start_work_day',
         'end_work_day',
+        'branch_office_id'
     ];
 
     protected $casts = [
@@ -33,7 +35,7 @@ class LaboralAttendance extends Model
         'end_work_day' => 'datetime:Y-m-d H:i:s',
     ];
 
-    protected $with = ['user'];
+    protected $with = ['user', 'branch_office'];
 
     protected $appends = ['reason'];
 
@@ -44,8 +46,7 @@ class LaboralAttendance extends Model
     {
         $query = (new LaboralAttendance)->newQuery();
         if (array_key_exists('brand_id', $data)) {
-            $query->join('users', 'users.id', '=', 'laboral_attendances.user_id')
-                ->join('branch_offices', 'branch_offices.id', '=', 'users.branch_office_id')
+            $query->join('branch_offices', 'branch_offices.id', '=', 'laboral_attendances.branch_office_id')
                 ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
                 ->join('brands', 'brands.id', '=', 'regions.brand_id')
                 ->where('brands.id', $data['brand_id']);
@@ -59,32 +60,49 @@ class LaboralAttendance extends Model
 
     /**
      * enviamos los datos para insertarlos directo y la petición para obtener los datos del usuario logeado
+     * v23.9.8 ahora tenemos que validar si el empleado puede registrar varias asistencias al dia, basados en su campo
+     * 'limited_attendance' si lo tiene permitido, debemos de consultar la region/marca a la que pertenece, recuperar 
+     * la ubicación de cada sucursal y verificar si esta en una válida y registrarlo como asistencia.
      */
     static function storeModel(Request $request, array $data, string $title): LaboralAttendance
     {
-        //si falla esta validacion aborta con un json
-        Geolocation::assertItIsInTheZone($request->user()->branch_office, $data['latitude'], $data['longitude'], $title);
-        $laboral_attendance = new LaboralAttendance($data);
-        $laboral_attendance->user_id = $request->user()->id;
-        $laboral_attendance->start_work_day = now();
-        $laboral_attendance->save();
-        return $laboral_attendance;
+        return DB::transaction(function () use ($request, $data, $title) {
+            $laboral_attendance = new LaboralAttendance($data);
+            $user = $request->user();
+            if ($user->limited_attendance) { //empleado que solo puede registrar una asistencia al día.
+                //si falla esta validacion aborta con un json
+                Geolocation::confirmingEmployeeIsInBranchOffice($user->branch_office, $data['latitude'], $data['longitude'], $title);
+                $laboral_attendance->branch_office_id = $user->branch_office->id;
+            } else {
+                //validamos de donde sacaremos la lista de sucursales, de la region o de la marca.
+                if (isset($user->brand_id)) {
+                    //obtenemos las sucursales válidas donde puede registrar una asistencia, del conjunto de regiones asignadas a esa marca.
+                    $branch_offices = $user->brand->getAllMyBranchOffices();
+                } else {
+                    //obtenemos las sucursales válidas donde puede registrar una asistencia, por su región asignada.
+                    $branch_offices = $user->region->branch_offices()->select('id', 'latitude', 'longitude')->get()->toArray();
+                }
+                //basado en las sucursales, valida una ubicacion valida entre ellas y retorna el id de esa sucursal para guardarlo.
+                $laboral_attendance->branch_office_id = Geolocation::confirmingEmployeeIsInRegion($branch_offices, $data['latitude'], $data['longitude'], $title);
+            }
+            $laboral_attendance->user_id = $user->id;
+            $laboral_attendance->start_work_day = now();
+            $laboral_attendance->save();
+            return $laboral_attendance;
+        }, 3);
     }
 
     /**
-     * enviamos la ubicación para validar y posteriormente guardar la hora de salida 
-     * la petición para obtener los datos del usuario logeado
+     * Enviamos la ubicación para validar el punto donde dio de alta de asistencia y debe estar al menos a 50mts
      */
-    function updateModel(Request $request, array $data, string $title): LaboralAttendance
+    function updateModel(array $data, string $title): LaboralAttendance
     {
         //si falla esta validación aborta con un json
-        Geolocation::assertItIsInTheZone($request->user()->branch_office, $data['latitude'], $data['longitude'], $title);
+        Geolocation::confirmingEmployeeIsInBranchOffice($this->branch_office, $data['latitude'], $data['longitude'], $title);
         $this->end_work_day = now();
         $this->save();
         return $this;
     }
-
-
 
     /************************************************************** Atributos */
     /**
@@ -129,5 +147,15 @@ class LaboralAttendance extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the branch_office that owns the LaboralAttendance
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function branch_office(): BelongsTo
+    {
+        return $this->belongsTo(BranchOffice::class);
     }
 }

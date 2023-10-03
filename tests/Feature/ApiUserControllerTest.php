@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
@@ -21,9 +19,10 @@ class ApiUserControllerTest extends TestCase
         'cell_phone_number' => '1245788956',
         'birthdate' => '1989-11-12',
         'start_date' => '2023-09-20',
-        'branch_office_id' => 999,
         'segment' => 'segmento_test',
         'role' => 'empleado',
+        'limited_attendance' => 1,
+        'branch_office_id' => 999,
     ];
 
     /**
@@ -35,7 +34,7 @@ class ApiUserControllerTest extends TestCase
         $response = $this->post('/api/users', [], ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee("El campo branch office id es obligatorio.")
+            ->assertSee("El campo limited attendance es obligatorio.")
             ->assertSee("El campo employee type id es obligatorio.")
             ->assertSee("El campo name es obligatorio.")
             ->assertSee("El campo surnames es obligatorio.")
@@ -63,13 +62,31 @@ class ApiUserControllerTest extends TestCase
     }
 
     /**
-     * store normal. @test
+     * error. @test
      * @depends store_error_foreign_does_not_exists
+     */
+    public function store_error_foreign_does_not_exists_2()
+    {
+        self::$data['limited_attendance'] = 0;
+        self::$data['branch_office_id'] = 1;
+        self::$data['employee_type_id'] = 1;
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('El campo region id es obligatorio.')
+            ->assertSee('El campo brand id es obligatorio.')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * store normal. @test
+     * @depends store_error_foreign_does_not_exists_2
      */
     public function store_ok()
     {
-        self::$data['employee_type_id'] = 1;
-        self::$data['branch_office_id'] = 1;
+        self::$data['region_id'] = 1;
+        self::$data['brand_id'] = 1;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -82,7 +99,7 @@ class ApiUserControllerTest extends TestCase
             ->assertSee('1989-11-12')
             ->assertSee('2023-09-20')
             ->assertSee('segmento_test')
-            ->assertSee('empleado')
+            ->assertSee('null') //de la sucursal y region
             ->assertStatus(Response::HTTP_CREATED);
     }
 
@@ -191,8 +208,9 @@ class ApiUserControllerTest extends TestCase
             'cell_phone_number' => '124578895669',
             'birthdate' => '1989-10-14',
             'start_date' => '2023-09-21',
-            'branch_office_id' => 2,
+            'region_id' => 2,
             'segment' => 'segmento_test_updated',
+            'limited_attendance' => 0,
             'role' => 'administrador',
         ];
         //2. When => Cuando, realizamos dicha accion
@@ -207,6 +225,7 @@ class ApiUserControllerTest extends TestCase
             ->assertSee('1989-10-14')
             ->assertSee('2023-09-21')
             ->assertSee('segmento_test_updated')
+            ->assertSee('null') //de la sucursal & numero de suc. & brand
             ->assertStatus(Response::HTTP_OK);
     }
 

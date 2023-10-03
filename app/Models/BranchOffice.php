@@ -54,4 +54,14 @@ class BranchOffice extends Model
     {
         return $this->belongsTo(Region::class);
     }
+
+    /**
+     * Get all of the laboral_attendances for the BranchOffice
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function laboral_attendances(): HasMany
+    {
+        return $this->hasMany(LaboralAttendance::class);
+    }
 }

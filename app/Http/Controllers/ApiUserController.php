@@ -27,7 +27,7 @@ class ApiUserController extends Controller
     public function store(UserRequest $request)
     {
         $response = User::store($request->validated());
-        return HandleResponse::storeJson('Stores a new user v23.9.1', $response);
+        return HandleResponse::storeJson('Stores a new user v23.9.8', $response);
     }
 
     /**
@@ -51,7 +51,7 @@ class ApiUserController extends Controller
     public function update(UserRequest $request, User $user)
     {
         $response = $user->updateModel($request->validated());
-        return HandleResponse::updateJson('Updates an existing user v23.9.1', $response);
+        return HandleResponse::updateJson('Updates an existing user v23.9.8', $response);
     }
 
     /**

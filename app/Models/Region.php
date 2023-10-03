@@ -54,4 +54,14 @@ class Region extends Model
     {
         return $this->hasMany(BranchOffice::class);
     }
+
+    /**
+     * Get all of the users for the Region
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
+    }
 }

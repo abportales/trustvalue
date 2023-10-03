@@ -36,6 +36,22 @@ class Brand extends Model
     }
 
     /**
+     * scope:
+     * Buscara en sus relaciones de regiones cuales son sus sucursales y las formara en un unico arreglo.
+     * tenemos que guardar todas las sucursales de cada región.
+     */
+    function scopeGetAllMyBranchOffices(): array
+    {
+        $branch_offices = [];
+        foreach ($this->regions as $region) {
+            foreach ($region->branch_offices as $branch_office) {
+                $branch_offices[] = $branch_office->toArray();
+            }
+        };
+        return $branch_offices;
+    }
+
+    /**
      * Get the company that owns the Brand
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
@@ -53,5 +69,15 @@ class Brand extends Model
     public function regions(): HasMany
     {
         return $this->hasMany(Region::class);
+    }
+
+    /**
+     * Get all of the users for the Brand
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function users(): HasMany
+    {
+        return $this->hasMany(User::class);
     }
 }

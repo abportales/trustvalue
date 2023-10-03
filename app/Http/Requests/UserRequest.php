@@ -28,8 +28,25 @@ class UserRequest extends FormRequest
     {
         $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
         return [
+            'limited_attendance' => [$flexRule, 'bool'],
             //foreign required
-            'branch_office_id' => [$flexRule, 'integer', Rule::exists('branch_offices', 'id')->whereNull('deleted_at')],
+            'branch_office_id' => [
+                Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 1),
+                'integer',
+                Rule::exists('branch_offices', 'id')->whereNull('deleted_at')
+            ],
+            'region_id' => [
+                Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 0
+                    && is_null($this->brand_id)),
+                'integer',
+                Rule::exists('regions', 'id')->whereNull('deleted_at')
+            ],
+            'brand_id' => [
+                Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 0
+                    && is_null($this->region_id)),
+                'integer',
+                Rule::exists('brands', 'id')->whereNull('deleted_at')
+            ],
             'employee_type_id' => [$flexRule, 'integer', Rule::exists('employee_types', 'id')->whereNull('deleted_at')],
             //required
             'name' => [$flexRule, 'string', 'max:50'],

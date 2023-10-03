@@ -2,15 +2,11 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ApiLaboralAttendanceControllerTest extends TestCase
 {
-    const TABLES_NAME = 'laboral_attendances';
     protected static $id = 1;
     protected static $data = [
         'latitude' => '-20.671827',
@@ -45,6 +41,19 @@ class ApiLaboralAttendanceControllerTest extends TestCase
     }
 
     /**
+     * store error. @test
+     */
+    public function store_error_out_of_range_supervisor()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('No se puede registrar la petici')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
      * store normal. @test
      * @depends store_error_out_of_range_employee
      */
@@ -54,6 +63,7 @@ class ApiLaboralAttendanceControllerTest extends TestCase
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        self::$id = $response->getOriginalContent()['data']['id'];
         $response
             ->assertSee('Successful store!')
             ->assertSee('Asistencia')
@@ -66,7 +76,6 @@ class ApiLaboralAttendanceControllerTest extends TestCase
      */
     public function show_ok()
     {
-        self::$id = DB::table(self::TABLES_NAME)->latest()->first()->id;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->get('/api/laboral-attendances/' . self::$id, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -171,6 +180,73 @@ class ApiLaboralAttendanceControllerTest extends TestCase
      * @depends index_datatables_ok
      */
     public function delete_ok()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->delete('/api/laboral-attendances/' . self::$id, [], ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful delete!')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * store normal. @test
+     * @depends delete_ok
+     */
+    public function store_ok_supervisor()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        self::$id = $response->getOriginalContent()['data']['id'];
+        $response
+            ->assertSee('Successful store!')
+            ->assertSee('Asistencia')
+            ->assertStatus(Response::HTTP_CREATED);
+    }
+
+    /**
+     * Update error. @test
+     * @depends store_ok_supervisor
+     */
+    public function update_error_out_of_range_supervisor()
+    {
+        $updated_data = [
+            'latitude' => '-20.671828',
+            'longitude' => '129.488593',
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->put('/api/laboral-attendances/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('No se puede registrar la petici')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Update normal. @test
+     * @depends update_error_out_of_range_supervisor
+     */
+    public function update_ok_supervisor()
+    {
+        $updated_data = [
+            'latitude' => '-20.671828',
+            'longitude' => '128.488593',
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->put('/api/laboral-attendances/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful update!')
+            ->assertSee('Asistencia')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * delete normal. @test
+     * @depends update_ok_supervisor
+     */
+    public function delete_ok_supervisor()
     {
         //2. When => Cuando, realizamos dicha accion
         $response = $this->delete('/api/laboral-attendances/' . self::$id, [], ['Authorization' => env('TOKEN_ADMIN')]);
