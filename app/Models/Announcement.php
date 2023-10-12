@@ -29,6 +29,10 @@ class Announcement extends Model
 
     protected $with = ['receiver_user'];
 
+    protected $casts = [
+        'validity_until' => 'datetime:Y-m-d',
+    ];
+
     /**
      * detonar eventos
      */
@@ -44,9 +48,11 @@ class Announcement extends Model
      */
     static function indexModel(User $user)
     {
+        $today = now()->format('Y-m-d');
         $query = (new Announcement)->newQuery();
         if (!$user->isAdmin) {
-            $query->where('receiver_user_id', $user->id);
+            $query->where('receiver_user_id', $user->id)
+                ->whereDate('validity_until', '>=', $today);
         }
         return $query->paginate(50);
     }

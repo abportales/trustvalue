@@ -16,6 +16,7 @@ class ApiAnnouncementControllerTest extends TestCase
         'description' => 'description_test',
         'multimedia' => 'multimedia_test',
         'receiver_user_id' => [300],
+        'validity_until' => '2023-12-31',
     ];
 
     /**
@@ -29,6 +30,7 @@ class ApiAnnouncementControllerTest extends TestCase
         $response
             ->assertSee('El campo title es obligatorio.')
             ->assertSee('El campo description es obligatorio.')
+            ->assertSee('El campo validity until es obligatorio.')
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -55,16 +57,17 @@ class ApiAnnouncementControllerTest extends TestCase
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/announcements', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
-        // dd($response->getOriginalContent()['data']);
-        self::$id = $response->getOriginalContent()['data'][0]['id']; //retornara el primero
-        self::$folio = $response->getOriginalContent()['data'][0]['folio']; //retornara el folio del conjunto de comunicados
         $response
             ->assertSee('Successful store!')
             ->assertSee('title_test')
             ->assertSee('description_test')
             ->assertSee('multimedia')
+            ->assertSee('2023-12-31')
             ->assertSee(3)
             ->assertStatus(Response::HTTP_CREATED);
+        // dd($response->getOriginalContent());
+        self::$id = $response->getOriginalContent()['data'][0]['id']; //retornara el primero
+        self::$folio = $response->getOriginalContent()['data'][0]['folio']; //retornara el folio del conjunto de comunicados
     }
 
     /**
@@ -138,6 +141,7 @@ class ApiAnnouncementControllerTest extends TestCase
             'description' => 'description_updated',
             'multimedia' => UploadedFile::fake()->create('multimedia.jpg'),
             'receiver_user_id' => 4,
+            'validity_until' => '2023-12-30',
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/announcements/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
@@ -148,6 +152,7 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('description_updated')
             ->assertSee('multimedia')
             ->assertSee('4')
+            ->assertSee('2023-12-30')
             ->assertStatus(Response::HTTP_OK);
     }
 

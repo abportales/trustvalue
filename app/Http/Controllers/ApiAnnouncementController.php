@@ -18,7 +18,7 @@ class ApiAnnouncementController extends Controller
     public function index(Request $request)
     {
         $data = Announcement::indexModel($request->user());
-        return HandleResponse::indexJson('Gets all announcements v23.9.5', $data);
+        return HandleResponse::indexJson('Gets all announcements v23.10.3', $data);
     }
 
     /**
@@ -30,7 +30,7 @@ class ApiAnnouncementController extends Controller
     public function store(AnnouncementRequest $request)
     {
         $data = Announcement::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a new announcement v23.10.2', $data);
+        return HandleResponse::storeJson('Stores a new announcement v23.10.3', $data);
     }
 
     /**
@@ -55,7 +55,7 @@ class ApiAnnouncementController extends Controller
     {
         $msg = [];
         $data = $announcement->updateModel($request->validated(), $msg);
-        return HandleResponse::updateJsonWithMsgs('Updates an existing announcement v23.9.5', $data, $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates an existing announcement v23.10.3', $data, $msg);
     }
 
     /**

@@ -31,6 +31,7 @@ class AnnouncementUpdateRequest extends FormRequest
             'description' => ['sometimes', 'string', 'max:255'],
             'multimedia' => ['sometimes', 'file'],
             'receiver_user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+            'validity_until' => 'sometimes|date|date_format:Y-m-d',
         ];
     }
 

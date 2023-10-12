@@ -80,4 +80,14 @@ class Brand extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    /**
+     * Get all of the products for the Brand
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function products(): HasMany
+    {
+        return $this->hasMany(Product::class);
+    }
 }

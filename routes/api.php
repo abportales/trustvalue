@@ -8,6 +8,7 @@ use App\Http\Controllers\ApiCompanyController;
 use App\Http\Controllers\ApiEmployeeTypeController;
 use App\Http\Controllers\ApiEvidenceController;
 use App\Http\Controllers\ApiLaboralAttendanceController;
+use App\Http\Controllers\ApiProductController;
 use App\Http\Controllers\ApiQueryAttendanceController;
 use App\Http\Controllers\ApiRegionController;
 use App\Http\Controllers\ApiUserController;
@@ -45,7 +46,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('laboral-attendances', ApiLaboralAttendanceController::class);
         Route::apiResource('evidences', ApiEvidenceController::class)->except('update');
         Route::apiResource('announcements', ApiAnnouncementController::class)->except('update');
-        
+        Route::apiResource('products', ApiProductController::class)->except('update');
+
         /** Requests with another key */
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');
         Route::post('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'updateByFolio'])->name('announcements-by-folio.update');
@@ -57,6 +59,10 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('evidences/{evidence}', [ApiEvidenceController::class, 'update'])->name('evidences.update');
         Route::post('announcements/{announcement}', [ApiAnnouncementController::class, 'update'])->name('announcements.update');
         Route::post('companies/{company}', [ApiCompanyController::class, 'update'])->name('companies.update');
+        Route::post('products/{product}', [ApiProductController::class, 'update'])->name('products.update');
+
+        /** Excel import */
+        Route::post('products-import', [ApiProductController::class, 'importProducts'])->name('products.import');
 
         /**
          * Queries

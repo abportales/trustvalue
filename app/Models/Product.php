@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Models;
+
+use App\Custom\File;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Product extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $guarded = ['image'];
+
+    protected $hidden = [
+        'created_at',
+        'updated_at',
+        'deleted_at',
+    ];
+
+    protected $with = ['brand'];
+
+    protected const PATH = 'products';
+
+    /**
+     * Si se especifica la marca, solo regresa las productos pertenecientes 
+     */
+    static function byBrand(array $data)
+    {
+        if (array_key_exists('brand_id', $data)) {
+            $brand = Brand::find($data['brand_id']);
+            return $brand->products()->paginate(50);
+        } else {
+            return Product::paginate(50);
+        }
+    }
+
+    /**
+     * crea un nuevo producto con su imagen
+     */
+    static function storeModel(array $data): Product
+    {
+        $path = self::PATH . '/' . $data['brand_id'];
+        $data['image'] = File::createFileWithOriginalName($data['image'], '', $path);
+        return Product::create($data);
+    }
+
+    /**
+     * actualiza un producto con su imagen
+     */
+    function updateModel(array $data, array &$msg): Product
+    {
+        $this->fill($data);
+        if (array_key_exists('image', $data)) {
+            $path = self::PATH . '/' . $data['brand_id'];
+            $this->image = File::replace_fileWithOriginalName($data['image'], '', $path, $this->image, $msg);
+        }
+        $this->save();
+        $this->unsetRelations();
+        return $this;
+    }
+
+    /**
+     * actualiza un producto con su imagen
+     */
+    function deleteModel(array &$msg)
+    {
+        $msg[] = File::deleteFile($this->image);
+        $msg = array_filter($msg);
+        $this->delete();
+    }
+
+    /**
+     * Get the brand that owns the Product
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     */
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+}

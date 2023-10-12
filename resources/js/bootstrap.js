@@ -1,4 +1,3 @@
-// window._ = require('lodash');
 import _ from 'lodash';
 /**
  * We'll load the axios HTTP library which allows us to easily issue requests
@@ -6,7 +5,6 @@ import _ from 'lodash';
  * CSRF token as a header based on the value of the "XSRF" token cookie.
  */
 
-// window.axios = required('axios');
 import axios from 'axios';
 window.axios = axios;
 
