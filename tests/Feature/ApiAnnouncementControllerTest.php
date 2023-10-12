@@ -16,6 +16,7 @@ class ApiAnnouncementControllerTest extends TestCase
         'description' => 'description_test',
         'multimedia' => 'multimedia_test',
         'receiver_user_id' => [300],
+        'validity_since' => '2023-01-01',
         'validity_until' => '2023-12-31',
     ];
 
@@ -30,6 +31,7 @@ class ApiAnnouncementControllerTest extends TestCase
         $response
             ->assertSee('El campo title es obligatorio.')
             ->assertSee('El campo description es obligatorio.')
+            ->assertSee('El campo validity since es obligatorio.')
             ->assertSee('El campo validity until es obligatorio.')
             ->assertStatus(Response::HTTP_OK);
     }
@@ -62,6 +64,7 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('title_test')
             ->assertSee('description_test')
             ->assertSee('multimedia')
+            ->assertSee('2023-01-01')
             ->assertSee('2023-12-31')
             ->assertSee(3)
             ->assertStatus(Response::HTTP_CREATED);
@@ -141,6 +144,7 @@ class ApiAnnouncementControllerTest extends TestCase
             'description' => 'description_updated',
             'multimedia' => UploadedFile::fake()->create('multimedia.jpg'),
             'receiver_user_id' => 4,
+            'validity_since' => '2023-01-02',
             'validity_until' => '2023-12-30',
         ];
         //2. When => Cuando, realizamos dicha accion
@@ -152,6 +156,7 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('description_updated')
             ->assertSee('multimedia')
             ->assertSee('4')
+            ->assertSee('2023-01-02')
             ->assertSee('2023-12-30')
             ->assertStatus(Response::HTTP_OK);
     }

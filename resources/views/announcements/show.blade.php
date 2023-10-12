@@ -32,7 +32,7 @@
 
             window.axios.get('/api/announcements', {
                 headers: {
-                    Authorization: `Bearer 3|cJGnnyogkjxUU50nk7GCoDUrSucpcNP6BnYnq558`
+                    Authorization: `Bearer 2|wn8L8itoQYDcj7u4qpas3sb2cerMefArW3dk3yuf`
                     // Authorization: `Bearer 15|X3Ds7qsmeEp4MC0x2O72ju6svwNYHu43i8UX4Rwa`
                 }
             }).then((response) => {

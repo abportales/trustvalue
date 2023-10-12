@@ -30,6 +30,7 @@ class Announcement extends Model
     protected $with = ['receiver_user'];
 
     protected $casts = [
+        'validity_since' => 'datetime:Y-m-d',
         'validity_until' => 'datetime:Y-m-d',
     ];
 
@@ -52,6 +53,7 @@ class Announcement extends Model
         $query = (new Announcement)->newQuery();
         if (!$user->isAdmin) {
             $query->where('receiver_user_id', $user->id)
+                ->whereDate('validity_since', '<=', $today)
                 ->whereDate('validity_until', '>=', $today);
         }
         return $query->paginate(50);
