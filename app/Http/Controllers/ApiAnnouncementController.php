@@ -30,7 +30,7 @@ class ApiAnnouncementController extends Controller
     public function store(AnnouncementRequest $request)
     {
         $data = Announcement::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a new announcement v23.9.5', $data);
+        return HandleResponse::storeJson('Stores a new announcement v23.10.2', $data);
     }
 
     /**
@@ -69,5 +69,49 @@ class ApiAnnouncementController extends Controller
         $msg = [];
         $announcement->deleteModel($msg);
         return HandleResponse::deleteJsonWithMsgs('Deletes a specific announcement v23.9.5', $announcement->id, $msg);
+    }
+
+    /**
+     * Display the specified resource.
+     *
+     * @param  \App\Models\Announcement  $announcement
+     * @return \Illuminate\Http\Response
+     */
+    public function showByFolio(Announcement $announcement)
+    {
+        $announcements_group = Announcement::getAnnouncementsByFolio($announcement->folio)->paginate(50);
+        return HandleResponse::showJson('Shows a group of announcements v23.10.2', $announcements_group);
+    }
+
+    /**
+     * Update the specified resource in storage.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \App\Models\Announcement  $announcement
+     * @return \Illuminate\Http\Response
+     */
+    public function updateByFolio(AnnouncementUpdateRequest $request, Announcement $announcement)
+    {
+        $msg = [];
+        $data = $announcement->updateModelGroup($request->validated(), $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates a group existing of announcements v23.10.2', $data, $msg);
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param  \App\Models\Announcement  $announcement
+     * @return \Illuminate\Http\Response
+     */
+    public function destroyByFolio(Announcement $announcement)
+    {
+        $msg = [];
+        $data = '';
+        $announcements_group = Announcement::getAnnouncementsByFolio($announcement->folio)->get();
+        foreach ($announcements_group as $announcement) {
+            $announcement->deleteModel($msg);
+            $data .= "{$announcement->id}, ";
+        }
+        return HandleResponse::deleteJsonWithMsgs('Deletes a group of announcements v23.10.2', $data, $msg);
     }
 }

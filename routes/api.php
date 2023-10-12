@@ -45,6 +45,11 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('laboral-attendances', ApiLaboralAttendanceController::class);
         Route::apiResource('evidences', ApiEvidenceController::class)->except('update');
         Route::apiResource('announcements', ApiAnnouncementController::class)->except('update');
+        
+        /** Requests with another key */
+        Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');
+        Route::post('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'updateByFolio'])->name('announcements-by-folio.update');
+        Route::delete('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'destroyByFolio'])->name('announcements-by-folio.destroy');
 
         /**
          * Updates with files (convert put to post)

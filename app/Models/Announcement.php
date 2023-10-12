@@ -3,11 +3,15 @@
 namespace App\Models;
 
 use App\Custom\File;
+use App\Events\AnnouncementCreated;
+use App\Events\AnnouncementDeleted;
+use App\Events\AnnouncementUpdated;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class Announcement extends Model
 {
@@ -21,9 +25,18 @@ class Announcement extends Model
         'deleted_at',
     ];
 
-    protected $guarded = ['receiver_user_id', 'multimedia'];
+    protected $guarded = ['receiver_user_id', 'multimedia', 'folio'];
 
-    protected $with = ['receiver_user_id'];
+    protected $with = ['receiver_user'];
+
+    /**
+     * detonar eventos
+     */
+    protected $dispatchesEvents = [
+        'created' => AnnouncementCreated::class,
+        'updated' => AnnouncementUpdated::class,
+        'deleted' => AnnouncementDeleted::class,
+    ];
 
     /**
      * Verifica si el usuario es administrador, si es así, regresa todos comunicados
@@ -47,6 +60,7 @@ class Announcement extends Model
     static function storeModel(array $data)
     {
         return DB::transaction(function () use ($data) {
+            $randomString = Str::random(20);
             $announcements = [];
             if (array_key_exists('multimedia', $data)) {
                 $multimedia_path = File::createFileWithOriginalName($data['multimedia'], '', self::PATH);
@@ -54,6 +68,7 @@ class Announcement extends Model
             foreach ($data['receiver_user_id'] as $user_id) {
                 $announcement = new Announcement($data);
                 $announcement->receiver_user_id = $user_id;
+                $announcement->folio = $randomString;
                 $announcement->multimedia = $multimedia_path ?? null;
                 $announcements[] = $announcement;
                 $announcement->save();
@@ -84,6 +99,30 @@ class Announcement extends Model
     }
 
     /**
+     * Actualiza un conjunto de comunicados.
+     * Debemos tener en cuenta que no podemos editar el receiver_user_id, 
+     * ya que estamos modificando el conjunto de datos comunes, que serian:
+     * title, description, multimedia
+     */
+    function updateModelGroup(array $data, array &$msg)
+    {
+        $response = [];
+        $announcements_group = self::getAnnouncementsByFolio($this->folio)->get();
+        if (array_key_exists('multimedia', $data)) { //si existe es porq se tiene que eliminar el multimedia alterior
+            $multimedia = File::replace_fileWithOriginalName($data['multimedia'], '', self::PATH, $this->multimedia, $msg);
+        }
+        foreach ($announcements_group as $announcement) {
+            $announcement->fill($data); //set title and description if exists
+            if (array_key_exists('multimedia', $data)) {
+                $announcement->multimedia = $multimedia;
+            }
+            $announcement->save();
+            $response[] = $announcement;
+        }
+        return $response;
+    }
+
+    /**
      * Elimina el comunicado y el archivo multimedia
      */
     function deleteModel(array &$msg): void
@@ -93,6 +132,14 @@ class Announcement extends Model
         }
         $msg = array_filter($msg);
         $this->delete();
+    }
+
+    /** 
+     * Scope que retorna todos los comunicados con el folio proporcionado
+     */
+    static function getAnnouncementsByFolio(string $folio)
+    {
+        return Announcement::where('folio', $folio);
     }
 
     /**
@@ -114,7 +161,7 @@ class Announcement extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
      */
-    public function receiver_user_id(): BelongsTo
+    public function receiver_user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'receiver_user_id', 'id');
     }

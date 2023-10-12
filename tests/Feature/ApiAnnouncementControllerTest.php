@@ -2,9 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Models\Announcement;
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -12,8 +9,8 @@ use Tests\TestCase;
 
 class ApiAnnouncementControllerTest extends TestCase
 {
-    const TABLES_NAME = 'announcements';
     protected static $id = 1;
+    protected static $folio = 1;
     protected static $data = [
         'title' => 'title_test',
         'description' => 'description_test',
@@ -54,10 +51,13 @@ class ApiAnnouncementControllerTest extends TestCase
     public function store_ok()
     {
         self::$data['multimedia'] = UploadedFile::fake()->create('multimedia.jpg');
-        self::$data['receiver_user_id'] = [3, 4];
+        self::$data['receiver_user_id'] = [3, 4, 5];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/announcements', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        // dd($response->getOriginalContent()['data']);
+        self::$id = $response->getOriginalContent()['data'][0]['id']; //retornara el primero
+        self::$folio = $response->getOriginalContent()['data'][0]['folio']; //retornara el folio del conjunto de comunicados
         $response
             ->assertSee('Successful store!')
             ->assertSee('title_test')
@@ -86,7 +86,6 @@ class ApiAnnouncementControllerTest extends TestCase
      */
     public function show_ok()
     {
-        self::$id = DB::table(self::TABLES_NAME)->latest()->first()->id;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->get('/api/announcements/' . self::$id, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -224,15 +223,93 @@ class ApiAnnouncementControllerTest extends TestCase
     }
 
     /**
-     * delete normal. @test
+     * Show error. @test
      * @depends delete_ok
      */
-    public function delete_ok_2()
+    public function show_error_folio_does_not_exists()
     {
-        //recordemos que creamos 2 comunicados (en el store pasamos un arreglo con 2 ids) y debemos borrar ambos
-        $id = Announcement::where('title', 'title_test')->first()->id;
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->delete('/api/announcements/' . $id, [], ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/announcements-by-folio/testing', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertStatus(Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Show normal. @test
+     * @depends delete_ok
+     */
+    public function show_ok_by_folio()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/announcements-by-folio/' . self::$folio, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful get!')
+            ->assertSee('title_test')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Update error. @test
+     * @adepends show_ok_by_folio
+     */
+    public function update_error_folio_does_not_exists()
+    {
+        $updated_data = [
+            'title' => 'title_test_again',
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/announcements-by-folio/testing', $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertStatus(Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * Update normal. @test
+     * @adepends show_ok_by_folio
+     */
+    public function update_ok_by_folio()
+    {
+        $updated_data = [
+            'title' => 'title_test_again',
+            'description' => 'description_updated',
+            'multimedia' => UploadedFile::fake()->create('multimedia.jpg'),
+            'receiver_user_id' => 4, //verificar q no se haga el cambio, q sea ignorado
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/announcements-by-folio/' . self::$folio, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful update!')
+            ->assertSee('title_test_again')
+            ->assertSee('description_updated')
+            ->assertSee('multimedia')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * delete normal. @test
+     * @depends update_ok_by_folio
+     */
+    public function delete_error_folio_does_not_exists()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->delete('/api/announcements-by-folio/testing', [], ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertStatus(Response::HTTP_NOT_FOUND);
+    }
+
+    /**
+     * delete normal. @test
+     * @depends update_ok_by_folio
+     */
+    public function delete_ok_by_folio()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->delete('/api/announcements-by-folio/' . self::$folio, [], ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful delete!')

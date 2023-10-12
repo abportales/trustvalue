@@ -87,7 +87,11 @@ class RolesSeeder extends Seeder
         Permission::create(['name' => 'announcements.show'])->syncRoles([$administrator]);
         Permission::create(['name' => 'announcements.update'])->syncRoles([$administrator]);
         Permission::create(['name' => 'announcements.destroy'])->syncRoles([$administrator]);
-
+        
+        //announcements by folio
+        Permission::create(['name' => 'announcements-by-folio.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'announcements-by-folio.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'announcements-by-folio.destroy'])->syncRoles([$administrator]);
 
         /**
          * Queries

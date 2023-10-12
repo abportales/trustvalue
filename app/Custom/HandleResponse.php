@@ -132,7 +132,7 @@ class HandleResponse
      * @param int $id el id del registro eliminado
      * @param $msgs se usa cuando tenemos manejo de archivos, y tenemos que notificar si encontro los archivos y los elimino
      */
-    public static function deleteJsonWithMsgs(string $title, int $id, array $msg): JsonResponse
+    public static function deleteJsonWithMsgs(string $title, $id, array $msg): JsonResponse
     {
         $msg[] = 'Successful delete!';
 

@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use Tests\TestCase;
 
@@ -11,9 +9,9 @@ class ApiAuthControllerTest extends TestCase
 {
     protected static $token = 1;
     protected static $data = [
-        'username' => 'kub.berenice',
+        'username' => 'eugene.gibson',
         'password' => 'atv2',
-        'key_phone' => 'abc',
+        'key_phone' => '6969',
     ];
 
     /**
@@ -66,7 +64,7 @@ class ApiAuthControllerTest extends TestCase
      */
     public function login_ok_password()
     {
-        self::$data['key_phone'] = '6969';
+        self::$data['key_phone'] = 'abc';
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/login', self::$data);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
