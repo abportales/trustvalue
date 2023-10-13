@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Custom\ErrorRequest;
 use App\Custom\File;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -27,13 +28,28 @@ class Product extends Model
     /**
      * Si se especifica la marca, solo regresa las productos pertenecientes 
      */
-    static function byBrand(array $data)
+    static function indexModel(array $data, string $title)
     {
-        if (array_key_exists('brand_id', $data)) {
-            $brand = Brand::find($data['brand_id']);
-            return $brand->products()->paginate(50);
+        $user = request()->user();
+
+        if (!$user->isAdmin) { //es un empleado, tenemos que filtrar solo los productos que tiene asignados
+            if (isset($user->branch_office)) { //es un promotor
+                return $user->branch_office->region->brand->products()->paginate();
+            }
+            if (isset($user->region)) { // mercaderista o supervisor de 1 region
+                return $user->region->brand->products()->paginate();
+            }
+            if (isset($user->brand)) { //supervisor de varias regiones
+                return $user->brand->products()->paginate();
+            }
+            ErrorRequest::genericErrors(['El empleado no tiene asignada ninguna sucursal, region o marca y no puede consultar productos'], $title);
         } else {
-            return Product::paginate(50);
+            if (array_key_exists('brand_id', $data)) {
+                $brand = Brand::find($data['brand_id']);
+                return $brand->products()->paginate(50);
+            } else {
+                return Product::paginate(50);
+            }
         }
     }
 
@@ -43,8 +59,11 @@ class Product extends Model
     static function storeModel(array $data): Product
     {
         $path = self::PATH . '/' . $data['brand_id'];
-        $data['image'] = File::createFileWithOriginalName($data['image'], '', $path);
-        return Product::create($data);
+
+        $product = new Product($data);
+        $product->image = File::createFileWithOriginalName($data['image'], '', $path);
+        $product->save();
+        return $product;
     }
 
     /**

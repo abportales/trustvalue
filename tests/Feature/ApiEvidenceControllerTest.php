@@ -4,7 +4,6 @@ namespace Tests\Feature;
 
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ApiEvidenceControllerTest extends TestCase
@@ -53,7 +52,6 @@ class ApiEvidenceControllerTest extends TestCase
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/evidences', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
-        self::$id = $response->getOriginalContent()['data']['id'];
         $response
             ->assertSee('Successful store!')
             ->assertSee('subject_test')
@@ -64,6 +62,8 @@ class ApiEvidenceControllerTest extends TestCase
             ->assertSee('audio')
             ->assertSee('video')
             ->assertStatus(Response::HTTP_CREATED);
+        //almacenados el id de este store
+        self::$id = $response->getOriginalContent()['data']['id'];
     }
 
     /**

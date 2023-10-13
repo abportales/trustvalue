@@ -50,13 +50,13 @@ class ProductsImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
                 'required', 'string', 'max:100',
                 Rule::exists('brands', 'name')->whereNull('deleted_at'),
             ],
-            'nombre_producto' => ['required', 'string', 'max:100'], // Rule::unique('products', 'name')->whereNull('deleted_at')],
-            'precio' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'], 'min:0',
-            'concepto' => ['sometimes', 'string', 'max:255'],
-            'ingredientes' => ['sometimes', 'string', 'max:255'],
-            'palabras_clave' => ['sometimes', 'string', 'max:255'],
-            'ultimo_mensaje' => ['sometimes', 'string', 'max:255'],
-            'sub_marca' => ['sometimes', 'string', 'max:100'],
+            '*.nombre_producto' => ['required', 'string', 'max:100'],
+            '*.precio' => ['required', 'regex:/^\d+(\.\d{1,2})?$/'], 'min:0',
+            '*.concepto' => ['nullable', 'string', 'max:255'],
+            '*.ingredientes' => ['nullable', 'string', 'max:255'],
+            '*.palabras_clave' => ['nullable', 'string', 'max:255'],
+            '*.ultimo_mensaje' => ['nullable', 'string', 'max:255'],
+            '*.sub_marca' => ['nullable', 'string', 'max:100'],
         ];
     }
 

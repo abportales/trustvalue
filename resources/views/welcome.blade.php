@@ -462,7 +462,7 @@
                     <div class="flex items-center">
 
                         <p class="ml-1 underline">
-                            Back-end developer {{env('BE_VERSION')}}
+                            Back-end developer v23.10.5
                         </p>
 
                     </div>

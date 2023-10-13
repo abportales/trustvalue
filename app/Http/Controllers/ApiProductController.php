@@ -20,8 +20,8 @@ class ApiProductController extends Controller
      */
     public function index(ProductRequest $request)
     {
-        $title = empty($request->validated()) ? 'Gets all products v23.10.3' : 'Gets all branch offices by brand v23.10.3';
-        $data = Product::byBrand($request->validated(), $title);
+        $title = empty($request->validated()) ? 'Gets all products v23.10.5' : 'Gets all branch offices by brand v23.10.5';
+        $data = Product::indexModel($request->validated(), $title);
         return HandleResponse::indexJson($title, $data);
     }
 
@@ -34,7 +34,7 @@ class ApiProductController extends Controller
     public function store(ProductRequest $request)
     {
         $data = Product::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a new product v23.10.3', $data);
+        return HandleResponse::storeJson('Stores a new product v23.10.5', $data);
     }
 
     /**
@@ -81,7 +81,7 @@ class ApiProductController extends Controller
      */
     public function importProducts(ImportRequest $request)
     {
-        $title = 'Import products file v23.10.3';
+        $title = 'Import products file v23.10.5';
 
         try {
             Excel::import(new ProductsImport, $request->file);
