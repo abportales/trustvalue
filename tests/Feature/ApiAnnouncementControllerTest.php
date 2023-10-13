@@ -18,6 +18,7 @@ class ApiAnnouncementControllerTest extends TestCase
         'receiver_user_id' => [300],
         'validity_since' => '2023-01-01',
         'validity_until' => '2023-12-31',
+        'all_users' => 0,
     ];
 
     /**
@@ -33,6 +34,7 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('El campo description es obligatorio.')
             ->assertSee('El campo validity since es obligatorio.')
             ->assertSee('El campo validity until es obligatorio.')
+            ->assertSee('El campo all users es obligatorio.')
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -67,6 +69,7 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('2023-01-01')
             ->assertSee('2023-12-31')
             ->assertSee(3)
+            ->assertSee('false')
             ->assertStatus(Response::HTTP_CREATED);
         // dd($response->getOriginalContent());
         self::$id = $response->getOriginalContent()['data'][0]['id']; //retornara el primero
@@ -146,6 +149,7 @@ class ApiAnnouncementControllerTest extends TestCase
             'receiver_user_id' => 4,
             'validity_since' => '2023-01-02',
             'validity_until' => '2023-12-30',
+            'all_users' => 1,
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/announcements/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
@@ -156,6 +160,7 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('description_updated')
             ->assertSee('multimedia')
             ->assertSee('4')
+            ->assertSee('true')
             ->assertSee('2023-01-02')
             ->assertSee('2023-12-30')
             ->assertStatus(Response::HTTP_OK);
@@ -287,6 +292,9 @@ class ApiAnnouncementControllerTest extends TestCase
             'description' => 'description_updated',
             'multimedia' => UploadedFile::fake()->create('multimedia.jpg'),
             'receiver_user_id' => 4, //verificar q no se haga el cambio, q sea ignorado
+            'validity_since' => '2023-01-03',
+            'validity_until' => '2023-12-29',
+            'all_users' => 0,
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/announcements-by-folio/' . self::$folio, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
@@ -296,6 +304,9 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('title_test_again')
             ->assertSee('description_updated')
             ->assertSee('multimedia')
+            ->assertSee('2023-01-03')
+            ->assertSee('2023-12-29')
+            ->assertSee(false)
             ->assertStatus(Response::HTTP_OK);
     }
 

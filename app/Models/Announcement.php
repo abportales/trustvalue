@@ -32,6 +32,7 @@ class Announcement extends Model
     protected $casts = [
         'validity_since' => 'datetime:Y-m-d',
         'validity_until' => 'datetime:Y-m-d',
+        'all_users' => 'boolean'
     ];
 
     /**
