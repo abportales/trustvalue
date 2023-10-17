@@ -88,16 +88,26 @@ class Announcement extends Model
 
     /**
      * Actualiza un comunicado.
+     * debemos de tener en cuenta 2 escenarios, cuando envia el archivo y cuando 2, y a su vez esos 2 escenarios
+     * tienen 2 posibles opciones, q ese archivo del comunicado sea el ultimo o que aun haya varios comunicados
+     * que dependen de este archivo.
      */
     function updateModel(array $data, array &$msg)
     {
         $this->fill($data); //set title and description if exists
         if (array_key_exists('multimedia', $data)) {
-            //validar si este comunicado es unico
-            if (self::isItTheOnlyMultimediaFile($this->multimedia)) {
-                $this->multimedia = File::replace_fileWithOriginalName($data['multimedia'], '', self::PATH, $this->multimedia, $msg);
+            if (is_null($data['multimedia'])) { //borrar el archivo solamente
+                if (self::isItTheOnlyMultimediaFile($this->multimedia)) {
+                    $msg[] = File::deleteFile($this->multimedia);
+                }
+                $this->multimedia = null;
             } else {
-                $this->multimedia = File::createFileWithOriginalName($data['multimedia'], '', self::PATH);
+                //validar si este comunicado es unico
+                if (self::isItTheOnlyMultimediaFile($this->multimedia)) {
+                    $this->multimedia = File::replace_fileWithOriginalName($data['multimedia'], '', self::PATH, $this->multimedia, $msg);
+                } else {
+                    $this->multimedia = File::createFileWithOriginalName($data['multimedia'], '', self::PATH);
+                }
             }
         }
         if (array_key_exists('receiver_user_id', $data)) {
@@ -116,9 +126,14 @@ class Announcement extends Model
     function updateModelGroup(array $data, array &$msg)
     {
         $response = [];
+        $multimedia = null;
         $announcements_group = self::getAnnouncementsByFolio($this->folio)->get();
-        if (array_key_exists('multimedia', $data)) { //si existe es porq se tiene que eliminar el multimedia alterior
-            $multimedia = File::replace_fileWithOriginalName($data['multimedia'], '', self::PATH, $this->multimedia, $msg);
+        if (array_key_exists('multimedia', $data)) {
+            if (isset($data['multimedia'])) { //si existe es porq se tiene que eliminar el multimedia alterior
+                $multimedia = File::replace_fileWithOriginalName($data['multimedia'], '', self::PATH, $this->multimedia, $msg);
+            } else { //si es null es porque no quieren enviar ningun archivo al comunicado
+                $msg[] = File::deleteFile($this->multimedia);
+            }
         }
         foreach ($announcements_group as $announcement) {
             $announcement->fill($data); //set title and description if exists

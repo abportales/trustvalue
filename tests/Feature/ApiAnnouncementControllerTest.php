@@ -123,15 +123,17 @@ class ApiAnnouncementControllerTest extends TestCase
      */
     public function update_just_one_field_ok()
     {
+        //borramos el archivo 
         $updated_data = [
-            'title' => 'title_test_updated',
+            // 'title' => 'title_test_updated',
+            'multimedia' => '',
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/announcements/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee('title_test_updated')    //campo nuevo
+            ->assertSee('null') //multimedia')    //campo nuevo
             ->assertSee('description_test')     //campo anterior
             ->assertStatus(Response::HTTP_OK);
     }
@@ -304,6 +306,29 @@ class ApiAnnouncementControllerTest extends TestCase
             ->assertSee('title_test_again')
             ->assertSee('description_updated')
             ->assertSee('multimedia')
+            ->assertSee('2023-01-03')
+            ->assertSee('2023-12-29')
+            ->assertSee(false)
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Update normal. @test
+     * @adepends show_ok_by_folio
+     */
+    public function update_ok_by_folio_multimedia_empty()
+    {
+        $updated_data = [
+            'multimedia' => '',
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/announcements-by-folio/' . self::$folio, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful update!')
+            ->assertSee('title_test_again')
+            ->assertSee('description_updated')
+            ->assertSee('null') //'multimedia')
             ->assertSee('2023-01-03')
             ->assertSee('2023-12-29')
             ->assertSee(false)

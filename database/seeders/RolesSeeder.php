@@ -100,6 +100,20 @@ class RolesSeeder extends Seeder
         Permission::create(['name' => 'products.update'])->syncRoles([$administrator]);
         Permission::create(['name' => 'products.destroy'])->syncRoles([$administrator]);
 
+        //surveys
+        Permission::create(['name' => 'surveys.index'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'surveys.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'surveys.show'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'surveys.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'surveys.destroy'])->syncRoles([$administrator]);
+
+        //questions
+        Permission::create(['name' => 'questions.index'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'questions.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'questions.show'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'questions.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'questions.destroy'])->syncRoles([$administrator]);
+
         /**
          * Excel imports just for admin
          */

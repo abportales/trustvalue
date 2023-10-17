@@ -10,7 +10,9 @@ use App\Http\Controllers\ApiEvidenceController;
 use App\Http\Controllers\ApiLaboralAttendanceController;
 use App\Http\Controllers\ApiProductController;
 use App\Http\Controllers\ApiQueryAttendanceController;
+use App\Http\Controllers\ApiQuestionController;
 use App\Http\Controllers\ApiRegionController;
+use App\Http\Controllers\ApiSurveyController;
 use App\Http\Controllers\ApiUserController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +49,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('evidences', ApiEvidenceController::class)->except('update');
         Route::apiResource('announcements', ApiAnnouncementController::class)->except('update');
         Route::apiResource('products', ApiProductController::class)->except('update');
+        Route::apiResource('surveys', ApiSurveyController::class);
+        Route::apiResource('questions', ApiQuestionController::class);
 
         /** Requests with another key */
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');
