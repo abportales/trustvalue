@@ -26,41 +26,55 @@ class UserRequest extends FormRequest
      */
     public function rules()
     {
-        $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
-        return [
-            'limited_attendance' => [$flexRule, 'bool'],
-            //foreign required
-            'branch_office_id' => [
-                Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 1),
-                'integer',
-                Rule::exists('branch_offices', 'id')->whereNull('deleted_at')
-            ],
-            'region_id' => [
-                Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 0
-                    && is_null($this->brand_id)),
-                'integer',
-                Rule::exists('regions', 'id')->whereNull('deleted_at')
-            ],
-            'brand_id' => [
-                Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 0
-                    && is_null($this->region_id)),
-                'integer',
-                Rule::exists('brands', 'id')->whereNull('deleted_at')
-            ],
-            'employee_type_id' => [$flexRule, 'integer', Rule::exists('employee_types', 'id')->whereNull('deleted_at')],
-            //required
-            'name' => [$flexRule, 'string', 'max:50'],
-            'surnames' => [$flexRule, 'string', 'max:150'],
-            'username' => [$flexRule, 'string', 'max:255', Rule::unique('users')->whereNull('deleted_at')],
-            'password' => [$flexRule, 'string', 'max:255'],
-            'cell_phone_number' => [$flexRule, 'string', 'max:15'],
-            'start_date' => [$flexRule, 'date', 'date_format:Y-m-d'],
-            'segment' => [$flexRule, 'string', 'max:100'],
-            //nullable
-            'birthdate' => ['nullable', 'date', 'date_format:Y-m-d'],
-            'role' => ['nullable', 'string', Rule::exists('roles', 'name')],
-            // 'branch_office_number' => ['nullable', 'integer', 'min:0', 'max:65535'], ***BE
-        ];
+        if ($this->getMethod() == 'GET') { //index
+            return [
+                'branch_office_id' => [
+                    'sometimes', 'integer', Rule::exists('branch_offices', 'id')->whereNull('deleted_at')
+                ],
+                'region_id' => [
+                    'sometimes', 'integer', Rule::exists('regions', 'id')->whereNull('deleted_at')
+                ],
+                'brand_id' => [
+                    'sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')
+                ],
+            ];
+        } else {
+            $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
+            return [
+                'limited_attendance' => [$flexRule, 'bool'],
+                //foreign required
+                'branch_office_id' => [
+                    Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 1),
+                    'integer',
+                    Rule::exists('branch_offices', 'id')->whereNull('deleted_at')
+                ],
+                'region_id' => [
+                    Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 0
+                        && is_null($this->brand_id)),
+                    'integer',
+                    Rule::exists('regions', 'id')->whereNull('deleted_at')
+                ],
+                'brand_id' => [
+                    Rule::requiredIf($this->has('limited_attendance') && $this->limited_attendance == 0
+                        && is_null($this->region_id)),
+                    'integer',
+                    Rule::exists('brands', 'id')->whereNull('deleted_at')
+                ],
+                'employee_type_id' => [$flexRule, 'integer', Rule::exists('employee_types', 'id')->whereNull('deleted_at')],
+                //required
+                'name' => [$flexRule, 'string', 'max:50'],
+                'surnames' => [$flexRule, 'string', 'max:150'],
+                'username' => [$flexRule, 'string', 'max:255', Rule::unique('users')->whereNull('deleted_at')],
+                'password' => [$flexRule, 'string', 'max:255'],
+                'cell_phone_number' => [$flexRule, 'string', 'max:15'],
+                'start_date' => [$flexRule, 'date', 'date_format:Y-m-d'],
+                'segment' => [$flexRule, 'string', 'max:100'],
+                //nullable
+                'birthdate' => ['nullable', 'date', 'date_format:Y-m-d'],
+                'role' => ['nullable', 'string', Rule::exists('roles', 'name')],
+                // 'branch_office_number' => ['nullable', 'integer', 'min:0', 'max:65535'], ***BE
+            ];
+        }
     }
 
     /**

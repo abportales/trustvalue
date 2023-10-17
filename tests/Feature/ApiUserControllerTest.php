@@ -256,6 +256,47 @@ class ApiUserControllerTest extends TestCase
             ->assertSee('name_test_again')
             ->assertStatus(Response::HTTP_OK);
     }
+    /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
+    public function index_datatables_ok_by_brand()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/users?brand_id=1', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Trust_Value_Administrador')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
+    public function index_datatables_ok_by_region()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/users?region_id=42', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Trust_Value_Administrador')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
+    public function index_datatables_ok_by_branch_office()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/users?brand_id=1', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Trust_Value_Administrador')
+            ->assertStatus(Response::HTTP_OK);
+    }
 
     /**
      * delete error. @test

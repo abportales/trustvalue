@@ -13,9 +13,10 @@ class ApiUserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(UserRequest $request)
     {
-        return HandleResponse::indexJson('Get all users v23.9.1', User::paginate(50));
+        $data = User::indexModel($request->validated());
+        return HandleResponse::indexJson('Get all users v23.10.8', $data);
     }
 
     /**

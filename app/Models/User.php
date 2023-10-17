@@ -71,6 +71,56 @@ class User extends Authenticatable
      */
 
     /**
+     * es posible enviar 3 filtros, aunque solo 1 se tomara en cuenta y según por jerarquía, si no se envía ninguno
+     * retorna todos los usuarios paginados.
+     */
+    static function indexModel(array $data)
+    {
+        if (array_key_exists('brand_id', $data)) {
+            $employees = collect();
+            $brand = Brand::find($data['brand_id']);
+            ($brand->users->isNotEmpty()) ? self::collectCustomAdd($employees, $brand->users->toArray()) : '';
+            foreach ($brand->regions as $region) {
+                ($region->users->isNotEmpty()) ? self::collectCustomAdd($employees, $region->users->toArray()) : '';
+                foreach ($region->branch_offices as $branch_office) {
+                    ($branch_office->users->isNotEmpty()) ? self::collectCustomAdd($employees, $branch_office->users->toArray()) : '';
+                }
+            }
+            return collect(['data' => $employees]); //se uso para tener la imsma estructura del paginate
+        }
+        if (array_key_exists('region_id', $data)) {
+            $employees = collect();
+            $region = Region::find($data['region_id']);
+            ($region->brand->users->isNotEmpty()) ? self::collectCustomAdd($employees, $region->brand->users->toArray()) : '';
+            ($region->users->isNotEmpty()) ? self::collectCustomAdd($employees, $region->users->toArray()) : '';
+            foreach ($region->branch_offices as $branch_office) {
+                ($branch_office->users->isNotEmpty()) ? self::collectCustomAdd($employees, $branch_office->users->toArray()) : '';
+            }
+            return collect(['data' => $employees]);
+        }
+        if (array_key_exists('branch_office_id', $data)) {
+            $employees = collect();
+            $branch_office = BranchOffice::find($data['branch_office_id']);
+            self::collectCustomAdd($employees, $branch_office->region->brand->users->toArray());
+            self::collectCustomAdd($employees, $branch_office->region->users->toArray());
+            self::collectCustomAdd($employees, $branch_office->users->toArray());
+            return collect(['data' => $employees]);
+        }
+        return User::paginate(50);
+    }
+
+    /**
+     * método que deja a todos los nuevos empleados en el mismo nivel, y evita q se formen varias arrays
+     * dentro de otros arrays o que se deformen por ser de otro nivel de jerarquia.
+     */
+    static function collectCustomAdd(&$employees, array $new_employees)
+    {
+        foreach ($new_employees as $new_employee) {
+            $employees->add($new_employee);
+        }
+    }
+
+    /**
      * Se encarga de crear un nuevo registro en la base de datos
      * hay que tener en cuanta que debemos agregar el numero de la sucursal o la region segun sea el caso
      * por la varible de limited_attendance
