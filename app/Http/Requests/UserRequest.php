@@ -28,6 +28,9 @@ class UserRequest extends FormRequest
     {
         if ($this->getMethod() == 'GET') { //index
             return [
+                'company_id' => [
+                    'sometimes', 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')
+                ],
                 'branch_office_id' => [
                     'sometimes', 'integer', Rule::exists('branch_offices', 'id')->whereNull('deleted_at')
                 ],

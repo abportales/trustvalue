@@ -76,6 +76,20 @@ class User extends Authenticatable
      */
     static function indexModel(array $data)
     {
+        if (array_key_exists('company_id', $data)) {
+            $employees = collect();
+            $company = Company::find($data['company_id']);
+            foreach ($company->brands as $brand) {
+                ($brand->users->isNotEmpty()) ? self::collectCustomAdd($employees, $brand->users->toArray()) : '';
+                foreach ($brand->regions as $region) {
+                    ($region->users->isNotEmpty()) ? self::collectCustomAdd($employees, $region->users->toArray()) : '';
+                    foreach ($region->branch_offices as $branch_office) {
+                        ($branch_office->users->isNotEmpty()) ? self::collectCustomAdd($employees, $branch_office->users->toArray()) : '';
+                    }
+                }
+            }
+            return collect(['data' => $employees]); //se uso para tener la misma estructura del paginate
+        }
         if (array_key_exists('brand_id', $data)) {
             $employees = collect();
             $brand = Brand::find($data['brand_id']);
@@ -86,7 +100,7 @@ class User extends Authenticatable
                     ($branch_office->users->isNotEmpty()) ? self::collectCustomAdd($employees, $branch_office->users->toArray()) : '';
                 }
             }
-            return collect(['data' => $employees]); //se uso para tener la imsma estructura del paginate
+            return collect(['data' => $employees]); //se uso para tener la misma estructura del paginate
         }
         if (array_key_exists('region_id', $data)) {
             $employees = collect();
