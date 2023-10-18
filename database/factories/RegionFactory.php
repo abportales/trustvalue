@@ -18,7 +18,7 @@ class RegionFactory extends Factory
     public function definition()
     {
         return [
-            'name' => $this->faker->unique()->state(),
+            'name' => $this->faker->state(),
             'brand_id' => Brand::all()->random(1)->first()->id,
             'description' => $this->faker->catchPhrase(),
         ];

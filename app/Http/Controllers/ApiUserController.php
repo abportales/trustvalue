@@ -16,7 +16,7 @@ class ApiUserController extends Controller
     public function index(UserRequest $request)
     {
         $data = User::indexModel($request->validated());
-        return HandleResponse::indexJson('Get all users v23.10.09', $data);
+        return HandleResponse::indexJson('Get all users v23.10.10', $data);
     }
 
     /**

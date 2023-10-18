@@ -15,7 +15,7 @@ class ApiAnnouncementControllerTest extends TestCase
         'title' => 'title_test',
         'description' => 'description_test',
         'multimedia' => 'multimedia_test',
-        'receiver_user_id' => [300],
+        'receiver_user_id' => [11000],
         'validity_since' => '2023-01-01',
         'validity_until' => '2023-12-31',
         'all_users' => 0,

@@ -18,6 +18,6 @@ class BrandsSeeder extends Seeder
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
         DB::table('brands')->truncate();
-        Brand::factory()->count(20)->create();
+        Brand::factory()->count(5)->create();
     }
 }

@@ -194,7 +194,7 @@ class ApiBranchOfficeControllerTest extends TestCase
     public function index_datatables_ok()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/branch-offices?page=3', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/branch-offices', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')

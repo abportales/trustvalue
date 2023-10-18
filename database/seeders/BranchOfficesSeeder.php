@@ -18,6 +18,6 @@ class BranchOfficesSeeder extends Seeder
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
         DB::table('branch_offices')->truncate();
-        BranchOffice::factory()->count(100)->create();
+        BranchOffice::factory()->count(10)->create();
     }
 }

@@ -11,7 +11,7 @@ class ApiAuthControllerTest extends TestCase
     protected static $data = [
         'username' => 'eugene.gibson',
         'password' => 'atv2',
-        'key_phone' => '6969',
+        'key_phone' => 'xyz',
     ];
 
     /**

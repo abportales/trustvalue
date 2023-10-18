@@ -18,7 +18,7 @@ class BrandFactory extends Factory
     public function definition()
     {
         return [
-            'name' => $this->faker->unique()->word(),
+            'name' => $this->faker->citySuffix(),
             'company_id' => Company::all()->random(1)->first()->id,
             'description' => $this->faker->realText(50),
             'color' => $this->faker->hexColor(),

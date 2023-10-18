@@ -18,6 +18,6 @@ class RegionsSeeder extends Seeder
     {
         DB::statement('SET FOREIGN_KEY_CHECKS=0');
         DB::table('regions')->truncate();
-        Region::factory()->count(50)->create();
+        Region::factory()->count(5)->create();
     }
 }

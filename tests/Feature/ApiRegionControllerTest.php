@@ -178,7 +178,7 @@ class ApiRegionControllerTest extends TestCase
     public function index_datatables_ok()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/regions?page=2', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/regions', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')

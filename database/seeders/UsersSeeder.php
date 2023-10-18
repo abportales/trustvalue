@@ -21,12 +21,20 @@ class UsersSeeder extends Seeder
         DB::table('users')->truncate();
         //omitimos el  Hash::make('atv'), porque creamos el mutator en el modelo.
         $password = config('constants.admin.password');
-        User::create(['name' => 'Trust_Value_Administrador', 'username' => 'tv_admin', 'password' => $password])
-            ->assignRole('administrador');
+
+
         if (env('APP_ENV') == 'local') {
+            User::create([
+                'name' => 'Trust_Value_Administrador', 'username' => 'tv_admin', 'password' => $password,
+                'brand_id' => 1, 'limited_attendance' => 0,
+            ])->assignRole('administrador');
             User::create(['name' => 'operador', 'username' => 'tv_ope', 'password' => 'atv'])
                 ->assignRole('empleado');
-            User::factory()->count(48)->create();
+            User::create(['name' => 'operador2', 'username' => 'eugene.gibson', 'password' => 'atv'])
+                ->assignRole('empleado');
+            User::factory()->count(9999)->create();
+        } else {
+            User::create(['name' => 'Trust_Value_Administrador', 'username' => 'tv_admin', 'password' => $password])->assignRole('administrador');
         }
     }
 }

@@ -250,7 +250,7 @@ class ApiUserControllerTest extends TestCase
     public function index_datatables_ok()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users?page=2', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/users?page=201', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')
@@ -264,7 +264,7 @@ class ApiUserControllerTest extends TestCase
     public function index_datatables_ok_by_company()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users?company_id=7', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/users?company_id=3', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Trust_Value_Administrador')
@@ -292,7 +292,7 @@ class ApiUserControllerTest extends TestCase
     public function index_datatables_ok_by_region()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users?region_id=42', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/users?region_id=3', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Trust_Value_Administrador')
@@ -306,7 +306,7 @@ class ApiUserControllerTest extends TestCase
     public function index_datatables_ok_by_branch_office()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users?brand_id=1', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/users?branch_office_id=2', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Trust_Value_Administrador')
