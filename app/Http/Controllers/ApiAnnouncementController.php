@@ -112,6 +112,6 @@ class ApiAnnouncementController extends Controller
             $announcement->deleteModel($msg);
             $data .= "{$announcement->id}, ";
         }
-        return HandleResponse::deleteJsonWithMsgs('Deletes a group of announcements v23.10.2', $data, $msg);
+        return HandleResponse::deleteJsonWithMsgs('Deletes a group of announcements v23.10.11', substr($data, 0, -2), $msg);
     }
 }

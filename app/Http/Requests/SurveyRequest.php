@@ -26,15 +26,22 @@ class SurveyRequest extends FormRequest
      */
     public function rules()
     {
-        // dd($this->get('question'));
-        return [
-            'name' => ['required', 'string', 'max:100'],
-            'receiver_user_id' => ['required', 'array', 'min:1'],
-            'receiver_user_id.*' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
-            'question' => ['required', 'array', 'min:1'],
-            'question.*.name' => ['required', 'string', 'max:255'],
-            'question.*.is_boolean' => ['required', 'boolean'],
-        ];
+        if ($this->getMethod() == 'POST') { //store
+            return [
+                'name' => ['required', 'string', 'max:100', Rule::unique('surveys', 'name')->whereNull('deleted_at')],
+                'receiver_user_id' => ['required', 'array', 'min:1'],
+                'receiver_user_id.*' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                'question' => ['required', 'array', 'min:1'],
+                'question.*.name' => ['required', 'string', 'max:255'],
+                'question.*.is_boolean' => ['required', 'boolean'],
+            ];
+        }
+        if ($this->getMethod() == 'PUT') { //update
+            return [
+                'name' => ['sometimes', 'string', 'max:100', Rule::unique('surveys', 'name')->whereNull('deleted_at')],
+                'receiver_user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+            ];
+        }
     }
 
     /**

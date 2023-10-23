@@ -27,6 +27,7 @@ class Product extends Model
 
     /**
      * Si se especifica la marca, solo regresa las productos pertenecientes 
+     * Si se especifica la compañia, recorre todas sus marcas y retorna todos los productos.
      */
     static function indexModel(array $data, string $title)
     {
@@ -47,6 +48,14 @@ class Product extends Model
             if (array_key_exists('brand_id', $data)) {
                 $brand = Brand::find($data['brand_id']);
                 return $brand->products()->paginate(50);
+            }
+            if (array_key_exists('company_id', $data)) {
+                $products = collect();
+                $company = Company::find($data['company_id']);
+                $company->brands()->each(function ($brand) use (&$products) {
+                    $products->add($brand->products);
+                });
+                return $products->collapse()->paginate(50);
             } else {
                 return Product::paginate(50);
             }

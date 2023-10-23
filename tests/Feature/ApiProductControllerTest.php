@@ -219,6 +219,34 @@ class ApiProductControllerTest extends TestCase
     }
 
     /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
+    public function index_datatables_ok_filter_company()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/products?company_id=2', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful get!')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+        /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
+    public function index_datatables_ok_filter_brand()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/products?brand_id=2', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful get!')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
      * delete error. @test
      * @depends index_datatables_ok
      */

@@ -29,6 +29,7 @@ class ProductRequest extends FormRequest
         if ($this->getMethod() == 'GET') { //index
             return [
                 'brand_id' => ['sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
+                'company_id' => ['sometimes', 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
             ];
         } else {
             return [

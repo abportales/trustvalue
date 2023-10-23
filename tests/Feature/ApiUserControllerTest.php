@@ -264,7 +264,7 @@ class ApiUserControllerTest extends TestCase
     public function index_datatables_ok_by_company()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/users?company_id=3', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/users?company_id=1', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Trust_Value_Administrador')

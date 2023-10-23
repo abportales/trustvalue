@@ -116,7 +116,7 @@ class HandleResponse
      * @param $title titulo de la api y la version que se maneja
      * @param int $id el id del registro eliminado
      */
-    public static function deleteJson(string $title, int $id): JsonResponse
+    public static function deleteJson(string $title, $id): JsonResponse
     {
         return response()->json([
             'status' => 1,

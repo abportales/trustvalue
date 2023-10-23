@@ -16,6 +16,11 @@
                                 Comunicados / Announcements
                             </a>
                         </li>
+                        <li class="text-purple-500">
+                            <a href="{{ route('encuestas') }}">
+                                Encuestas / Surveys
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

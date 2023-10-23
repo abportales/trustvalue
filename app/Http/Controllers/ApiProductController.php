@@ -20,7 +20,7 @@ class ApiProductController extends Controller
      */
     public function index(ProductRequest $request)
     {
-        $title = empty($request->validated()) ? 'Gets all products v23.10.5' : 'Gets all branch offices by brand v23.10.5';
+        $title = empty($request->validated()) ? 'Gets all products v23.10.11' : 'Gets all branch offices by brand or company v23.10.11';
         $data = Product::indexModel($request->validated(), $title);
         return HandleResponse::indexJson($title, $data);
     }
