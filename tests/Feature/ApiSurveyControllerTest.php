@@ -16,8 +16,10 @@ class ApiSurveyControllerTest extends TestCase
         'receiver_user_id' => [11000],
         'question' => [
             ['name' => 'name_question', 'is_boolean' => 0],
+            ['name' => 'name_question_2', 'is_boolean' => 1],
         ],
     ];
+    protected static $answer = [];
 
     /**
      * store error. @test
@@ -189,6 +191,84 @@ class ApiSurveyControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
+            ->assertSee('name_test_again') //verificamos que puede ver la encuesta q se le envio
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables ok. @test
+     * @depends update_ok
+     */
+    public function answered_survey_error_not_for_you()
+    {
+        self::$answer = [
+            'survey_id' => self::$id,
+            'answer' => [1, 2],
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/answered-survey', self::$answer, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('La encuesta que tratas de responder no corresponde con el usuario logeado.')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables ok. @test
+     * @depends answered_survey_error_not_for_you
+     */
+    public function answered_survey_error_type_wrong_field()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/answered-survey', self::$answer, ['Authorization' => env('TOKEN_EMP')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee("espera un valor booleano")
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables ok. @test
+     * @depends answered_survey_error_type_wrong_field
+     */
+    public function answered_survey_error_not_enough_answer()
+    {
+        self::$answer['answer'] = [1];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/answered-survey', self::$answer, ['Authorization' => env('TOKEN_EMP')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee("Undefined array key")
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables ok. @test
+     * @depends answered_survey_error_not_enough_answer
+     */
+    public function answered_survey_ok()
+    {
+        self::$answer['answer'] = [1, 0];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/answered-survey', self::$answer, ['Authorization' => env('TOKEN_EMP')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee("Successful store!")
+            ->assertStatus(Response::HTTP_CREATED);
+    }
+
+    /**
+     * Datatables ok. @test
+     * @depends answered_survey_ok
+     */
+    public function index_datatables_ok_for_employee_assert_survey_aswered()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/surveys', ['Authorization' => env('TOKEN_EMP')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful get!')
+            ->assertDontSee('name_test_again') //verificamos que ya no puede ver la encuesta porque ya la contesto
             ->assertStatus(Response::HTTP_OK);
     }
 

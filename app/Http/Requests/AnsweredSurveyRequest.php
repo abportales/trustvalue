@@ -27,9 +27,9 @@ class AnsweredSurveyRequest extends FormRequest
     public function rules()
     {
         return [
-            'survey_id' => ['required', 'string', 'max:100', Rule::unique('surveys', 'id')->whereNull('deleted_at')],
+            'survey_id' => ['required', 'integer', Rule::exists('surveys', 'id')->whereNull('deleted_at')],
             'answer' => ['required', 'array', 'min:1'],
-            'answer.*' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+            'answer.*' => ['required', 'integer', 'min:0'],
         ];
     }
 

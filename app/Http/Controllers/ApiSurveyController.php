@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Custom\HandleResponse;
+use App\Http\Requests\AnsweredSurveyRequest;
 use App\Http\Requests\SurveyRequest;
 use App\Models\Survey;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ class ApiSurveyController extends Controller
     public function index(Request $request)
     {
         $data = Survey::indexModel($request->user());
-        return HandleResponse::indexJson('Get all surveys v23.10.11', $data);
+        return HandleResponse::indexJson('Get all surveys v23.10.12', $data);
     }
 
     /**
@@ -81,9 +82,10 @@ class ApiSurveyController extends Controller
         return HandleResponse::deleteJson('Deletes a group of surveys v23.10.11', substr($ids, 0, -2));
     }
 
-    public function answeredSurvey(Request $request)
+    public function answeredSurvey(AnsweredSurveyRequest $request)
     {
-        $data = Survey::answeredSurveyModel($request->all());
-        return HandleResponse::storeJson('Stores answered survey v23.10.11', $data);
+        $title = 'Stores answered survey v23.10.12';
+        $data = Survey::answeredSurveyModel($request->validated(), $request->user()->id, $title);
+        return HandleResponse::storeJson($title, $data);
     }
 }

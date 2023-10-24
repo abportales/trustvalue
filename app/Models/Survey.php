@@ -2,9 +2,11 @@
 
 namespace App\Models;
 
+use App\Custom\ErrorRequest;
 use App\Events\SurveyCreated;
 use App\Events\SurveyDeleted;
 use App\Events\SurveyUpdated;
+use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,7 +46,13 @@ class Survey extends Model
         if ($user->isAdmin) {
             return Survey::paginate(50);
         } else {
-            return $user->surveys()->paginate(50);
+            $notAnsweredSurveys = collect();
+            $user->surveys()->each(function ($survey) use (&$notAnsweredSurveys) {
+                if (!$survey->isAnswered()) {
+                    $notAnsweredSurveys->add($survey);
+                }
+            });
+            return $notAnsweredSurveys->paginate(50);
         }
     }
 
@@ -105,8 +113,51 @@ class Survey extends Model
     }
 
     /**
-     * busca la encuesta y compara el campo con los datos enviados, para vefiricar si correcto
+     * busca la encuesta y compara el campo con los datos enviados, para verificar si es correcto
      */
+    public static function answeredSurveyModel(array $data, int $user_id, string $title)
+    {
+        return DB::transaction(function () use ($data, $user_id, $title) {
+            $survey = Survey::find($data['survey_id']);
+            if ($survey->receiver_user_id != $user_id) {
+                ErrorRequest::genericErrors(["La encuesta que tratas de responder no corresponde con el usuario logeado."], $title);
+            }
+            try {
+                $iterator = 0;
+                $survey->questions()->each(function ($question) use ($data, &$iterator) {
+                    if ($question->is_boolean) {
+                        if ($data['answer'][$iterator] == 1 || $data['answer'][$iterator] == 0) {
+                            $question->answer_boolean = $data['answer'][$iterator];
+                            $question->save();
+                        } else {
+                            throw new Exception("La pregunta {$question->name} espera un valor booleano (1|0).");
+                        }
+                    } else {
+                        $question->answer_quantity = $data['answer'][$iterator];
+                        $question->save();
+                    }
+                    $iterator++;
+                });
+            } catch (Exception $e) {
+                ErrorRequest::genericErrors(["Ocurrio un error al almacenar las respuestas: '{$e->getMessage()}', (verifica que enviaste todas las respuestas y del tipo correcto)"], $title);
+            }
+            return $survey->fresh();
+        }, 3);
+    }
+
+    /**
+     * Verrifica si la encuesta tiene todos las preguntas contestadas.
+     */
+    function isAnswered(): bool
+    {
+        //el each no nos permite salir de la funcion con el "return false", solo rompe la funcion callback
+        foreach ($this->questions as $question) {
+            if (!$question->isAnswered()) {
+                return false;
+            }
+        }
+        return true;
+    }
 
     /**
      * The users that belong to the Survey

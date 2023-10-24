@@ -74,5 +74,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
          * Queries
          */
         Route::get('employees-daily-reason', [ApiQueryAttendanceController::class, 'EmployeesDailyReason'])->name('employees-daily-reason.query');
+        Route::post('answered-survey', [ApiSurveyController::class, 'answeredSurvey'])->name('answered-survey.query');
     });
 });

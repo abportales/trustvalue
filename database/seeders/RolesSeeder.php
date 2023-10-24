@@ -125,5 +125,6 @@ class RolesSeeder extends Seeder
          * Queries
          */
         Permission::create(['name' => 'employees-daily-reason.query'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'answered-survey.query'])->syncRoles([$administrator, $employee]);
     }
 }

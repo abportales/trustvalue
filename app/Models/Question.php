@@ -26,7 +26,10 @@ class Question extends Model
         'answer_quantity',
     ];
 
-    protected $casts = ['is_boolean' => 'boolean'];
+    protected $casts = [
+        'is_boolean' => 'boolean',
+        'answer_boolean' => 'boolean'
+    ];
 
     protected $appends = ['answer'];
 
@@ -46,6 +49,15 @@ class Question extends Model
             return $data_updated;
         }, 3);
     }
+
+    /**
+     * Verifica si la pregunta ya ha sido respondida o no
+     */
+    function isAnswered(): bool
+    {
+        return (is_null($this->answer_boolean) && is_null($this->answer_quantity)) ? false : true;
+    }
+
     /**
      * Atributos
      */
