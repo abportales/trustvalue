@@ -172,6 +172,7 @@ class User extends Authenticatable
     /**
      * Cuando se quiera asignar el password de este modelo, vendra directamente a esta atributo
      * hara la accion de aqui y asignara el valor.
+     *********** SI SON VARIAS PALABRAS SEPARAR POR PASCALCASE Y NO USAR GUION BAJO
      * https://laravel.com/docs/9.x/eloquent-mutators#defining-a-mutator
      * @return \Illuminate\Database\Eloquent\Casts\Attribute
      */
@@ -283,5 +284,15 @@ class User extends Authenticatable
     public function surveys(): HasMany
     {
         return $this->hasMany(Survey::class, 'receiver_user_id', 'id');
+    }
+
+        /**
+     * The surveys that belong to the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function evaluations(): HasMany
+    {
+        return $this->hasMany(Evaluation::class, 'receiver_user_id', 'id');
     }
 }

@@ -116,6 +116,22 @@ class RolesSeeder extends Seeder
         Permission::create(['name' => 'questions.destroy'])->syncRoles([$administrator]);
         Permission::create(['name' => 'questions-by-name.update'])->syncRoles([$administrator]);
 
+        //evaluations
+        Permission::create(['name' => 'evaluations.index'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'evaluations.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluations.show'])->syncRoles([$administrator, $employee]);
+        Permission::create(['name' => 'evaluations.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluations.destroy'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluations-by-title.destroy'])->syncRoles([$administrator]);
+
+        //evaluation-questions
+        Permission::create(['name' => 'evaluation-questions.index'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluation-questions.store'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluation-questions.show'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluation-questions.update'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluation-questions.destroy'])->syncRoles([$administrator]);
+        Permission::create(['name' => 'evaluation-questions-by-name.update'])->syncRoles([$administrator]);
+
         /**
          * Excel imports just for admin
          */

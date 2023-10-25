@@ -26,3 +26,8 @@ Broadcast::channel('surveys.{receiver}', function ($user, $receiver) {
     //NO PONER NADA AQUI, GENERA ERROR DE AUTH
     return (int) $user->id === (int) $receiver;
 });
+
+Broadcast::channel('evaluation_questions.{receiver}', function ($user, $receiver) {
+    //NO PONER NADA AQUI, GENERA ERROR DE AUTH
+    return (int) $user->id === (int) $receiver;
+});

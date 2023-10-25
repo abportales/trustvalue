@@ -6,6 +6,8 @@ use App\Http\Controllers\ApiBranchOfficeController;
 use App\Http\Controllers\ApiBrandController;
 use App\Http\Controllers\ApiCompanyController;
 use App\Http\Controllers\ApiEmployeeTypeController;
+use App\Http\Controllers\ApiEvaluationController;
+use App\Http\Controllers\ApiEvaluationQuestionController;
 use App\Http\Controllers\ApiEvidenceController;
 use App\Http\Controllers\ApiLaboralAttendanceController;
 use App\Http\Controllers\ApiProductController;
@@ -51,6 +53,8 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('products', ApiProductController::class)->except('update');
         Route::apiResource('surveys', ApiSurveyController::class);
         Route::apiResource('questions', ApiQuestionController::class);
+        Route::apiResource('evaluations', ApiEvaluationController::class);
+        Route::apiResource('evaluation-questions', ApiEvaluationQuestionController::class);
         
         /** Requests with another key */
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');
