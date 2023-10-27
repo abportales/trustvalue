@@ -26,32 +26,17 @@ class EvaluationQuestionRequest extends FormRequest
      */
     public function rules()
     {
-        if ($this->getMethod() == 'POST') { //store
-            $flexRule = 'required';
-            return [
-                'evaluation_title' => [$flexRule, 'string', 'max:100', Rule::exists('evaluations', 'title')->whereNull('deleted_at')],
-                'question' => [$flexRule, 'string', 'max:255'],
-                'answer_a' => [$flexRule, 'string', 'max:255'],
-                'answer_b' => [$flexRule, 'string', 'max:255'],
-                'answer_c' => [$flexRule, 'string', 'max:255'],
-                'answer_d' => [$flexRule, 'string', 'max:255'],
-                'correct_answer' => [$flexRule, 'string', 'max:1'],
-                'comment' => [$flexRule, 'string', 'max:255'],
-            ];
-        }
-        if ($this->getMethod() == 'PUT') { //update
-            $flexRule = 'sometimes';
-            return [
-                'evaluation_id' => [$flexRule, 'string', 'max:100', Rule::exists('evaluations', 'id')->whereNull('deleted_at')],
-                'question' => [$flexRule, 'string', 'max:255'],
-                'answer_a' => [$flexRule, 'string', 'max:255'],
-                'answer_b' => [$flexRule, 'string', 'max:255'],
-                'answer_c' => [$flexRule, 'string', 'max:255'],
-                'answer_d' => [$flexRule, 'string', 'max:255'],
-                'correct_answer' => [$flexRule, 'string', 'max:1'],
-                'comment' => [$flexRule, 'string', 'max:255'],
-            ];
-        }
+        $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
+        return [
+            'evaluation_id' => [$flexRule, 'integer', Rule::exists('evaluations', 'id')->whereNull('deleted_at')],
+            'question' => [$flexRule, 'string', 'max:255'],
+            'answer_a' => [$flexRule, 'string', 'max:255'],
+            'answer_b' => [$flexRule, 'string', 'max:255'],
+            'answer_c' => [$flexRule, 'string', 'max:255'],
+            'answer_d' => [$flexRule, 'string', 'max:255'],
+            'correct_answer' => [$flexRule, 'string', 'max:1'],
+            'comment' => [$flexRule, 'string', 'max:255'],
+        ];
     }
 
     /**

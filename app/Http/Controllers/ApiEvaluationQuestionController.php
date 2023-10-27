@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Custom\HandleResponse;
 use App\Http\Requests\EvaluationQuestionRequest;
 use App\Models\EvaluationQuestion;
-use Illuminate\Http\Request;
 
 class ApiEvaluationQuestionController extends Controller
 {
@@ -27,8 +26,10 @@ class ApiEvaluationQuestionController extends Controller
      */
     public function store(EvaluationQuestionRequest $request)
     {
-        $data = EvaluationQuestion::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a new questions in each evalution v23.10.13', $data);
+        $evaluationQuestion = EvaluationQuestion::create($request->validated());
+        $evaluationQuestion->emitEvaluationUpdated();
+        $evaluationQuestion->unsetRelations();
+        return HandleResponse::storeJson('Stores a new question in its evalution v23.10.14', $evaluationQuestion);
     }
 
     /**
@@ -52,7 +53,10 @@ class ApiEvaluationQuestionController extends Controller
     public function update(EvaluationQuestionRequest $request, EvaluationQuestion $evaluationQuestion)
     {
         $evaluationQuestion->update($request->validated());
-        return HandleResponse::storeJson('Updates an existing question v23.10.13', $evaluationQuestion->fresh());
+        $evaluationQuestion->fresh();
+        $evaluationQuestion->emitEvaluationUpdated();
+        $evaluationQuestion->unsetRelations();
+        return HandleResponse::updateJson('Updates an existing question v23.10.14', $evaluationQuestion);
     }
 
     /**
@@ -64,6 +68,7 @@ class ApiEvaluationQuestionController extends Controller
     public function destroy(EvaluationQuestion $evaluationQuestion)
     {
         $evaluationQuestion->delete();
-        return HandleResponse::deleteJson('Deletes a specific evaluation question v23.10.13', $evaluationQuestion->id);
+        $evaluationQuestion->evaluation_answers()->delete();
+        return HandleResponse::deleteJson('Deletes a specific evaluation question and its answers v23.10.14', $evaluationQuestion->id);
     }
 }

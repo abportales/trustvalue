@@ -2,27 +2,29 @@
 
 namespace App\Events;
 
-use App\Models\EvaluationQuestion;
+use App\Models\Evaluation;
 use Illuminate\Broadcasting\InteractsWithSockets;
 use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class EvaluationQuestionCreated implements ShouldBroadcast
+class EvaluationUpdated implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $evaluation_question;
+    public $evaluation;
+    public $user_id;
 
     /**
      * Create a new event instance.
      *
      * @return void
      */
-    public function __construct(EvaluationQuestion $evaluation_question)
+    public function __construct(Evaluation $evaluation, int $user_id)
     {
-        $this->evaluation_question = $evaluation_question;
+        $this->evaluation = $evaluation;
+        $this->user_id = $user_id;
     }
 
     /**
@@ -33,8 +35,8 @@ class EvaluationQuestionCreated implements ShouldBroadcast
     public function broadcastOn()
     {
         if (env('APP_ENV') == "local") {
-            logger("desde EvaluationQuestionCreated: {$this->evaluation_question}" . "EvaluationQuestionCreated: evaluation_questions.{$this->evaluation_question->evaluation->receiver_user_id}");
+            logger("desde EvaluationUpdated: {$this->evaluation}" . "channel: evaluations.{$this->user_id}");
         }
-        return new PrivateChannel("evaluation_questions.{$this->evaluation_question->evaluation->receiver_user_id}");
+        return new PrivateChannel("evaluations.{$this->user_id}");
     }
 }

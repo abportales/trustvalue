@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use App\Custom\HandleResponse;
 use App\Http\Requests\EvaluationRequest;
 use App\Models\Evaluation;
-use Illuminate\Http\Request;
 
 class ApiEvaluationController extends Controller
 {
@@ -14,10 +13,10 @@ class ApiEvaluationController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(EvaluationRequest $request)
     {
-        $data = Evaluation::indexModel($request->user());
-        return HandleResponse::indexJson('Get all evaluations v23.10.13', $data);
+        $data = Evaluation::indexModel($request->validated(), $request->user());
+        return HandleResponse::indexJson('Get all evaluations v23.10.14', $data);
     }
 
     /**
@@ -29,7 +28,7 @@ class ApiEvaluationController extends Controller
     public function store(EvaluationRequest $request)
     {
         $data = Evaluation::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a group of empty evaluations v23.10.13', $data);
+        return HandleResponse::storeJson('Stores a group of empty evaluations v23.10.14', $data);
     }
 
     /**
@@ -52,8 +51,8 @@ class ApiEvaluationController extends Controller
      */
     public function update(EvaluationRequest $request, Evaluation $evaluation)
     {
-        $data = $evaluation->updateModel($request->validated());
-        return HandleResponse::storeJson('Updates an existing evaluation v23.10.13', $data);
+        $evaluation->update($request->validated());
+        return HandleResponse::updateJson('Updates an existing evaluation v23.10.14', $evaluation);
     }
 
     /**
@@ -64,8 +63,7 @@ class ApiEvaluationController extends Controller
      */
     public function destroy(Evaluation $evaluation)
     {
-        $evaluation->evaluation_questions()->delete();
-        $evaluation->delete();
-        return HandleResponse::deleteJson('Deletes a specific evaluation with its questions v23.10.13', $evaluation->id);
+        $evaluation->deleteModel();
+        return HandleResponse::deleteJson('Deletes a specific evaluation with its questions v23.10.14', $evaluation->id);
     }
 }

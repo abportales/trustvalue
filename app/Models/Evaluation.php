@@ -2,9 +2,13 @@
 
 namespace App\Models;
 
+use App\Custom\Queries;
+use App\Events\EvaluationCreated;
+use App\Events\EvaluationDeleted;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -13,7 +17,7 @@ class Evaluation extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $with = ['evaluation_questions', 'receiver_user'];
+    protected $with = ['evaluation_questions'];
 
     protected $guarded = ['receiver_user_id'];
 
@@ -28,77 +32,116 @@ class Evaluation extends Model
     ];
 
     /**
-     * detonar eventos
-     */
-    protected $dispatchesEvents = [
-        // 'created' => SurveyCreated::class, los detonamos desde los métodos.
-        // 'updated' => SurveyUpdated::class,
-        // 'deleted' => SurveyDeleted::class,
-    ];
-
-    /**
      * Si el usuario logeado es un empleado mostrara todas las encuestas que tiene y puede contestar, si es un admin
-     * mostrara todas las encuestas de todos los empleados
+     * mostrara todas las encuestas de todos los empleados con los filtros especificados
      */
-    static function indexModel(User $user)
+    static function indexModel(array $data, User $user)
     {
+        $paginate = $data['paginate'] ?? 50;
         if ($user->isAdmin) {
-            return Evaluation::paginate(50);
+            $query = (new Evaluation())->newQuery();
+            if (array_key_exists('brand_id', $data)) {
+                $ids = self::getAllUsersRelatedWithThisBrand($data['brand_id']);
+                $query->whereIn('id', $ids);
+            }
+            if (array_key_exists('user_id', $data)) {
+                $evaluation_ids_with_user_id = Evaluation::join('evaluation_user', 'evaluation_user.evaluation_id', '=', 'evaluations.id')
+                    ->join('users', 'evaluation_user.user_id', '=', 'users.id')
+                    ->where('users.id', $data['user_id'])
+                    ->pluck('evaluations.id')
+                    ->toArray();
+                $query->whereIn('id', $evaluation_ids_with_user_id);
+            }
+            Queries::betweenDates($query, $data, 'application_date');
+            return $query->paginate($paginate);
         } else {
             $notAnsweredEvaluations = collect();
-            $user->evaluations()->each(function ($evaluation) use (&$notAnsweredEvaluations) {
-                if (!$evaluation->isAnswered()) {
+            foreach ($user->evaluations as $evaluation) {
+                if (!$evaluation->isAnswered($user)) {
                     $notAnsweredEvaluations->add($evaluation);
                 }
-            });
-            return $notAnsweredEvaluations->paginate(50);
+            }
+            return $notAnsweredEvaluations->paginate($paginate);
         }
     }
 
     /**
-     * Debemos tener en cuenta que cada usuario podra contestar la evaluacion que le fue enviada, cada empleado
-     * necesita una evaluacion personal, por eso se crea dicha evaluacion con las preguntas, para que cada usuario
-     * pueda responderla.
+     * Generamos una situacion donde muchas evaluaciones tendran muchos usuarios y viceversa, 
      */
     static function storeModel(array $data)
     {
         return DB::transaction(function () use ($data) {
-            $evaluations = [];
-            foreach ($data['receiver_user_id'] as $user_id) {
-                $evaluation = new Evaluation($data);
-                $evaluation->receiver_user_id = $user_id;
-                $evaluation->save();
-                $evaluations[] = $evaluation;
-            }
-            return $evaluations;
-        }, 3);
+            $evaluation = Evaluation::create($data);
+            $evaluation->users()->attach($data['receiver_user_id']);
+            //emitimos la notificacion para cada empleado
+            $evaluation->users()->each(function ($user) use ($evaluation) {
+                broadcast(new EvaluationCreated($evaluation, $user->id));
+            });
+            return $evaluation;
+        }, 2);
     }
 
     /**
-     * Actualizamos la información de un registro 
+     * elimina todo lo relacionado con la evaluacion.
      */
-    function updateModel(array $data)
+    function deleteModel()
     {
-        $this->fill($data);
-        if (array_key_exists('receiver_user_id', $data)) {
-            $this->receiver_user_id = $data['receiver_user_id'];
-        }
-        $this->save();
-        return $this->fresh();
+        $this->evaluation_questions()->delete();
+        $this->users()->each(function ($user) {
+            broadcast(new EvaluationDeleted($this, $user->id));
+        });
+        $this->users()->detach();
+        $this->delete();
     }
 
     /**
-     * Verifica que todas las respuestas de la evaluación estan contestadas
+     * Verifica que todas las preguntas de la evaluación estan contestadas
+     * obtenemos  y comparamos las respuestas que ha hecho el usuario, con las preguntas
+     * de la evaluacion que recibio, si son iguales es porque ya la contesto, y no deberia ver esa evaluacion
+     * si no tiene ninguna respuesta de esa evaluacion o le falta alguna, se le mostrara esa evaluacion.
      */
-    private function isAnswered(): bool
+    private function isAnswered(User $user): bool
     {
-        if (is_null($this->evaluation)) return false;
-        foreach ($this->questions as $question) {
-            if (is_null($question->employee_answer)) {
-                return false;
-            }
-        }
-        return true;
+        //si no tiene ninguna pregunta, es obvio que no la ha contestado, regresamos directamente el false.
+        if($this->evaluation_questions->isEmpty()) return false;
+        $answered_question_ids = [];
+        $evaluation_questions_ids = $this->evaluation_questions()->pluck('id')->toArray();
+        $user->evaluation_answers()->each(function ($evaluation_answer) use (&$answered_question_ids) {
+            $answered_question_ids[] = $evaluation_answer->evaluation_question_id;
+        });
+        /** intersec nos retorna el numero de elementos que existen en ambos arreglos, 
+         * pero el usuario puede tener contestadas muchas evaluaciones, entonces al hacer el intersec nos regresaria
+         * el arreglo actual de la evaluacion que estamos analizando y si esa cuenta de elementos es la misma
+         * es porque ya la contesto
+         */
+        $intersects = array_intersect($evaluation_questions_ids, $answered_question_ids);
+        return count($intersects) == count($evaluation_questions_ids) ? true : false;
+    }
+
+    static function getAllUsersRelatedWithThisBrand(int $id): array
+    {
+        $evaluation_ids_with_user_id = collect();
+        $evaluation_ids_with_user_id->add(Evaluation::join('evaluation_user', 'evaluation_user.evaluation_id', '=', 'evaluations.id')
+            ->join('users', 'evaluation_user.user_id', '=', 'users.id')
+            ->join('branch_offices', 'branch_offices.id', '=', 'users.branch_office_id')
+            ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
+            ->join('brands', 'brands.id', '=', 'regions.brand_id')
+            ->where('brands.id', $id)
+            ->pluck('evaluations.id'));
+
+        $evaluation_ids_with_user_id->add(Evaluation::join('evaluation_user', 'evaluation_user.evaluation_id', '=', 'evaluations.id')
+            ->join('users', 'evaluation_user.user_id', '=', 'users.id')
+            ->join('regions', 'regions.id', '=', 'users.region_id')
+            ->join('brands', 'brands.id', '=', 'regions.brand_id')
+            ->where('brands.id', $id)
+            ->pluck('evaluations.id'));
+
+        $evaluation_ids_with_user_id->add(Evaluation::join('evaluation_user', 'evaluation_user.evaluation_id', '=', 'evaluations.id')
+            ->join('users', 'evaluation_user.user_id', '=', 'users.id')
+            ->join('brands', 'brands.id', '=', 'users.brand_id')
+            ->where('brands.id', $id)
+            ->pluck('evaluations.id'));
+        return $evaluation_ids_with_user_id->collapse()->toArray();
     }
 
     /**
@@ -119,5 +162,15 @@ class Evaluation extends Model
     public function evaluation_questions(): HasMany
     {
         return $this->hasMany(EvaluationQuestion::class);
+    }
+
+    /**
+     * The users that belong to the Evaluation
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function users(): BelongsToMany
+    {
+        return $this->belongsToMany(User::class);
     }
 }

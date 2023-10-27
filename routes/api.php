@@ -6,6 +6,7 @@ use App\Http\Controllers\ApiBranchOfficeController;
 use App\Http\Controllers\ApiBrandController;
 use App\Http\Controllers\ApiCompanyController;
 use App\Http\Controllers\ApiEmployeeTypeController;
+use App\Http\Controllers\ApiEvaluationAnswerController;
 use App\Http\Controllers\ApiEvaluationController;
 use App\Http\Controllers\ApiEvaluationQuestionController;
 use App\Http\Controllers\ApiEvidenceController;
@@ -55,6 +56,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('questions', ApiQuestionController::class);
         Route::apiResource('evaluations', ApiEvaluationController::class);
         Route::apiResource('evaluation-questions', ApiEvaluationQuestionController::class);
+        Route::apiResource('evaluation-answers', ApiEvaluationAnswerController::class)->only('store');
         
         /** Requests with another key */
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');

@@ -18,7 +18,7 @@ class ApiAnnouncementController extends Controller
     public function index(Request $request)
     {
         $data = Announcement::indexModel($request->user());
-        return HandleResponse::indexJson('Gets all announcements v23.10.4', $data);
+        return HandleResponse::indexJson('Gets all announcements by latest of validity until v23.10.14', $data);
     }
 
     /**

@@ -57,7 +57,7 @@ class Announcement extends Model
                 ->whereDate('validity_since', '<=', $today)
                 ->whereDate('validity_until', '>=', $today);
         }
-        return $query->paginate(50);
+        return $query->latest('validity_until')->paginate(50);
     }
 
     /**

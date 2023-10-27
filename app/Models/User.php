@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -286,13 +287,23 @@ class User extends Authenticatable
         return $this->hasMany(Survey::class, 'receiver_user_id', 'id');
     }
 
-        /**
-     * The surveys that belong to the User
+    /**
+     * The evaluations that belong to the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function evaluations(): BelongsToMany
+    {
+        return $this->belongsToMany(Evaluation::class);
+    }
+
+    /**
+     * Get all of the evaluation_answers for the User
      *
      * @return \Illuminate\Database\Eloquent\Relations\HasMany
      */
-    public function evaluations(): HasMany
+    public function evaluation_answers(): HasMany
     {
-        return $this->hasMany(Evaluation::class, 'receiver_user_id', 'id');
+        return $this->hasMany(EvaluationAnswer::class);
     }
 }

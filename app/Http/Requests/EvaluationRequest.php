@@ -26,6 +26,15 @@ class EvaluationRequest extends FormRequest
      */
     public function rules()
     {
+        if ($this->getMethod() == 'GET') { //index
+            return [
+                'user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                'brand_id' => ['sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
+                'start_date' => 'sometimes|date|date_format:Y-m-d|before_or_equal:end_date',
+                'end_date' => 'sometimes|date|date_format:Y-m-d|after_or_equal:start_date',
+                'paginate' => 'sometimes|integer|min:10|max:1000',
+            ];
+        }
         if ($this->getMethod() == 'POST') { //store
             return [
                 'title' => ['required', 'string', 'max:100', Rule::unique('evaluations', 'title')->whereNull('deleted_at')],
@@ -33,15 +42,13 @@ class EvaluationRequest extends FormRequest
                 'application_date' => ['required', 'date'],
                 'receiver_user_id' => ['required', 'array', 'min:1'],
                 'receiver_user_id.*' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
-
             ];
         }
         if ($this->getMethod() == 'PUT') { //update
             return [
-                'title' => ['sometimes', 'string', 'max:100'], //, Rule::unique('evaluations', 'title')->whereNull('deleted_at')],
+                'title' => ['sometimes', 'string', 'max:100', Rule::unique('evaluations', 'title')->whereNull('deleted_at')],
                 'elaborated' => ['sometimes', 'string', 'max:100'],
                 'application_date' => ['sometimes', 'date'],
-                'receiver_user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
             ];
         }
     }

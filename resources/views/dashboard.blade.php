@@ -21,6 +21,11 @@
                                 Encuestas / Surveys
                             </a>
                         </li>
+                        <li class="text-blue-500">
+                            <a href="{{ route('evaluaciones') }}">
+                                Evaluaciones / Evaluations
+                            </a>
+                        </li>
                     </ul>
                 </div>
             </div>

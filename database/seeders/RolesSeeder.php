@@ -132,6 +132,9 @@ class RolesSeeder extends Seeder
         Permission::create(['name' => 'evaluation-questions.destroy'])->syncRoles([$administrator]);
         Permission::create(['name' => 'evaluation-questions-by-name.update'])->syncRoles([$administrator]);
 
+        //evaluation-answers
+        Permission::create(['name' => 'evaluation-answers.store'])->syncRoles([$administrator, $employee]);
+
         /**
          * Excel imports just for admin
          */

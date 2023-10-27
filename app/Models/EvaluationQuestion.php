@@ -2,17 +2,19 @@
 
 namespace App\Models;
 
+use App\Events\EvaluationUpdated;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class EvaluationQuestion extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = ['evaluation_id', 'employee_answer'];
+    protected $guarded = [];
 
     protected $hidden = [
         'created_at',
@@ -20,55 +22,23 @@ class EvaluationQuestion extends Model
         'deleted_at',
     ];
 
-    /**
-     * provoca error al extraer data, al parecer se cicla porque en su 
-     * relacion tambien mandamos llamar a este modelo 
-     * Error en: index, show, update y delete
-     */
-    // protected $with = ['evaluation']; 
+    protected $with = ['evaluation_answers'];
 
     /**
-     * detonar eventos
+     * emitimos la notificiacion cuando cree o actualice
      */
-    // protected $dispatchesEvents = [
-    // 'created' => SurveyCreated::class, los detonamos desde los métodos.
-    // 'updated' => SurveyUpdated::class,
-    // 'deleted' => SurveyDeleted::class,
-    // ];
 
-    /**
-     * por medio del titulo encontraremos a todas las evaluaciones y les asignaremos la pregunta que se ha creado
-     */
-    static function storeModel(array $data)
+    function emitEvaluationUpdated(): void
     {
-        $questions = collect();
-        //->without('evaluation_questions', 'receiver_user')
-        // Evaluation::where('title', 'LIKE', $data['evaluation_title'])->each(function ($evaluation) use ($data, &$questions) {
-        $evaluations_ids = Evaluation::where('title', 'LIKE', $data['evaluation_title'])->pluck('id');
-        foreach ($evaluations_ids as $id) {
-            $question = new EvaluationQuestion($data);
-            $question->evaluation_id = $id;
-            $question->save();
-            $questions->add($question);
-        }
-        return $questions;
+        $evaluation = $this->evaluation;
+        $this->evaluation->users()->each(function ($user) use ($evaluation) {
+            broadcast(new EvaluationUpdated($evaluation, $user->id));
+        });
     }
-
 
     /**
      * ATTRIBUTES
      */
-
-    /**
-     * https://laravel.com/docs/9.x/eloquent-mutators#defining-a-mutator
-     * @return \Illuminate\Database\Eloquent\Casts\Attribute
-     */
-    protected function employeeAnswer(): Attribute
-    {
-        return Attribute::make(
-            set: fn ($value) => strtolower($value)
-        );
-    }
 
     protected function correctAnswer(): Attribute
     {
@@ -85,5 +55,15 @@ class EvaluationQuestion extends Model
     public function evaluation(): BelongsTo
     {
         return $this->belongsTo(Evaluation::class);
+    }
+
+    /**
+     * Get all of the evaluation_answers for the EvaluationQuestion
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function evaluation_answers(): HasMany
+    {
+        return $this->hasMany(EvaluationAnswer::class);
     }
 }
