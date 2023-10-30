@@ -67,8 +67,8 @@ class ApiEvaluationQuestionController extends Controller
      */
     public function destroy(EvaluationQuestion $evaluationQuestion)
     {
-        $evaluationQuestion->delete();
         $evaluationQuestion->evaluation_answers()->delete();
+        $evaluationQuestion->delete();
         return HandleResponse::deleteJson('Deletes a specific evaluation question and its answers v23.10.14', $evaluationQuestion->id);
     }
 }

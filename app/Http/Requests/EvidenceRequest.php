@@ -26,15 +26,25 @@ class EvidenceRequest extends FormRequest
      */
     public function rules()
     {
-        return [
-            'subject' => ['required', 'string', 'max:100'],
-            'message' => ['required', 'string', 'max:255'],
-            'image_one' => ['sometimes', 'file'],
-            'image_two' => ['sometimes', 'file'],
-            'image_three' => ['sometimes', 'file'],
-            'audio' => ['sometimes', 'file'],
-            'video' => ['sometimes', 'file'],
-        ];
+        if ($this->getMethod() == 'GET') { //index
+            return [
+                'user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                'brand_id' => ['sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
+                'start_date' => 'sometimes|date|date_format:Y-m-d|before_or_equal:end_date',
+                'end_date' => 'sometimes|date|date_format:Y-m-d|after_or_equal:start_date',
+                'paginate' => 'sometimes|integer|min:10|max:1000',
+            ];
+        } else { //STORE
+            return [
+                'subject' => ['required', 'string', 'max:100'],
+                'message' => ['required', 'string', 'max:255'],
+                'image_one' => ['sometimes', 'file'],
+                'image_two' => ['sometimes', 'file'],
+                'image_three' => ['sometimes', 'file'],
+                'audio' => ['sometimes', 'file'],
+                'video' => ['sometimes', 'file'],
+            ];
+        }
     }
 
     /**

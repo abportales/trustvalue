@@ -16,15 +16,17 @@ class SurveyCreated implements ShouldBroadcast
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     public $survey;
+    public $user_id;
 
     /**
      * Create a new event instance.
      *
      * @return void
      */
-    public function __construct(Survey $survey)
+    public function __construct(Survey $survey, int $user_id)
     {
         $this->survey = $survey;
+        $this->user_id = $user_id;
     }
 
     /**
@@ -35,8 +37,8 @@ class SurveyCreated implements ShouldBroadcast
     public function broadcastOn()
     {
         if (env('APP_ENV') == "local") {
-            logger("desde SurveyEvent: {$this->survey}" . "SurveyCreated: Surveys.{$this->survey->receiver_user_id}");
+            logger("desde SurveyCreated; data: {$this->survey}" . "channel: surveys.{$this->user_id}");
         }
-        return new PrivateChannel("surveys.{$this->survey->receiver_user_id}");
+        return new PrivateChannel("surveys.{$this->user_id}");
     }
 }

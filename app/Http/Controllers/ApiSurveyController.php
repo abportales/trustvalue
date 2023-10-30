@@ -3,10 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Custom\HandleResponse;
-use App\Http\Requests\AnsweredSurveyRequest;
 use App\Http\Requests\SurveyRequest;
 use App\Models\Survey;
-use Illuminate\Http\Request;
 
 class ApiSurveyController extends Controller
 {
@@ -15,10 +13,10 @@ class ApiSurveyController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index(Request $request)
+    public function index(SurveyRequest $request)
     {
-        $data = Survey::indexModel($request->user());
-        return HandleResponse::indexJson('Get all surveys v23.10.12', $data);
+        $data = Survey::indexModel($request->validated(), $request->user());
+        return HandleResponse::indexJson('Get all surveys v23.10.15', $data);
     }
 
     /**
@@ -30,7 +28,7 @@ class ApiSurveyController extends Controller
     public function store(SurveyRequest $request)
     {
         $data = Survey::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a group of surveys with its questions v23.10.11', $data);
+        return HandleResponse::storeJson('Stores a group of surveys with its questions v23.10.15', $data);
     }
 
     /**
@@ -54,7 +52,7 @@ class ApiSurveyController extends Controller
     public function update(SurveyRequest $request, Survey $survey)
     {
         $data = $survey->updateModel($request->validated());
-        return HandleResponse::updateJson('Updates a specific survey v23.10.11', $data);
+        return HandleResponse::updateJson('Updates a specific survey v23.10.15', $data);
     }
 
     /**
@@ -65,27 +63,7 @@ class ApiSurveyController extends Controller
      */
     public function destroy(Survey $survey)
     {
-        $survey->questions()->delete();
-        $survey->delete();
-        return HandleResponse::deleteJson('Deletes a specific survey v23.10.11', $survey->id);
-    }
-
-    /**
-     * Remove the group of resources from storage.
-     *
-     * @param  \App\Models\Survey  $survey
-     * @return \Illuminate\Http\Response
-     */
-    public function destroyByName(Survey $survey)
-    {
-        $ids = Survey::deleteGroupByName($survey->name);
-        return HandleResponse::deleteJson('Deletes a group of surveys v23.10.11', substr($ids, 0, -2));
-    }
-
-    public function answeredSurvey(AnsweredSurveyRequest $request)
-    {
-        $title = 'Stores answered survey v23.10.12';
-        $data = Survey::answeredSurveyModel($request->validated(), $request->user()->id, $title);
-        return HandleResponse::storeJson($title, $data);
+        $survey->deleteModel();
+        return HandleResponse::deleteJson('Deletes a specific survey with its questions and answers v23.10.15', $survey->id);
     }
 }

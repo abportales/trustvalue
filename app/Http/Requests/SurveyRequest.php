@@ -26,6 +26,14 @@ class SurveyRequest extends FormRequest
      */
     public function rules()
     {
+        if ($this->getMethod() == 'GET') { //index
+            return [
+                'user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                'brand_id' => ['sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
+                'start_date' => 'sometimes|date|date_format:Y-m-d|before_or_equal:end_date',
+                'end_date' => 'sometimes|date|date_format:Y-m-d|after_or_equal:start_date',
+            ];
+        }
         if ($this->getMethod() == 'POST') { //store
             return [
                 'name' => ['required', 'string', 'max:100', Rule::unique('surveys', 'name')->whereNull('deleted_at')],
@@ -39,7 +47,6 @@ class SurveyRequest extends FormRequest
         if ($this->getMethod() == 'PUT') { //update
             return [
                 'name' => ['sometimes', 'string', 'max:100', Rule::unique('surveys', 'name')->whereNull('deleted_at')],
-                'receiver_user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
             ];
         }
     }

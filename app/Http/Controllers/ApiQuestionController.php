@@ -15,7 +15,7 @@ class ApiQuestionController extends Controller
      */
     public function index()
     {
-        return HandleResponse::indexJson('Gets all questions v23.10.11', Question::with('survey')->paginate(50));
+        return HandleResponse::indexJson('Gets all questions v23.10.15', Question::paginate(50));
     }
 
     /**
@@ -38,8 +38,7 @@ class ApiQuestionController extends Controller
      */
     public function show(Question $question)
     {
-        $question = Question::where('id', $question->id)->with('survey')->first();
-        return HandleResponse::showJson('Shows a specific question v23.10.11', $question);
+        return HandleResponse::showJson('Shows a specific question v23.10.15', $question);
     }
 
     /**
@@ -65,18 +64,5 @@ class ApiQuestionController extends Controller
     {
         $question->delete();
         return HandleResponse::deleteJson('Deletes a specific question v23.10.11', $question->id);
-    }
-    
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \App\Models\Question  $question
-     * @return \Illuminate\Http\Response
-     */
-    public function updateByName(QuestionRequest $request, Question $question)
-    {
-        $data = $question->updateGroupByName($request->except('survey'));
-        return HandleResponse::updateJson('Updates an existing question v23.10.11', $data);
     }
 }

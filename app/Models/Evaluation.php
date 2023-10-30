@@ -86,6 +86,9 @@ class Evaluation extends Model
      */
     function deleteModel()
     {
+        $this->evaluation_questions()->each(function ($evaluation_question) {
+            $evaluation_question->evaluation_answers()->delete();
+        });
         $this->evaluation_questions()->delete();
         $this->users()->each(function ($user) {
             broadcast(new EvaluationDeleted($this, $user->id));
@@ -103,7 +106,7 @@ class Evaluation extends Model
     private function isAnswered(User $user): bool
     {
         //si no tiene ninguna pregunta, es obvio que no la ha contestado, regresamos directamente el false.
-        if($this->evaluation_questions->isEmpty()) return false;
+        if ($this->evaluation_questions->isEmpty()) return false;
         $answered_question_ids = [];
         $evaluation_questions_ids = $this->evaluation_questions()->pluck('id')->toArray();
         $user->evaluation_answers()->each(function ($evaluation_answer) use (&$answered_question_ids) {
@@ -118,6 +121,10 @@ class Evaluation extends Model
         return count($intersects) == count($evaluation_questions_ids) ? true : false;
     }
 
+    /**
+     * se hacen 3 consultas basadas en los 3 tipos de usuarios que existen, se unifican y se mandan los ids de estos
+     * para despues ser filtrados.
+     */
     static function getAllUsersRelatedWithThisBrand(int $id): array
     {
         $evaluation_ids_with_user_id = collect();
@@ -142,16 +149,6 @@ class Evaluation extends Model
             ->where('brands.id', $id)
             ->pluck('evaluations.id'));
         return $evaluation_ids_with_user_id->collapse()->toArray();
-    }
-
-    /**
-     * Get the receiver_user that owns the Evaluation
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
-     */
-    public function receiver_user(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'receiver_user_id', 'id');
     }
 
     /**

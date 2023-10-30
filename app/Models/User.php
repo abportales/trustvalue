@@ -278,16 +278,6 @@ class User extends Authenticatable
     }
 
     /**
-     * The surveys that belong to the User
-     *
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
-     */
-    public function surveys(): HasMany
-    {
-        return $this->hasMany(Survey::class, 'receiver_user_id', 'id');
-    }
-
-    /**
      * The evaluations that belong to the User
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
@@ -305,5 +295,25 @@ class User extends Authenticatable
     public function evaluation_answers(): HasMany
     {
         return $this->hasMany(EvaluationAnswer::class);
+    }
+
+    /**
+     * The surveys that belong to the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function surveys(): BelongsToMany
+    {
+        return $this->belongsToMany(Survey::class);
+    }
+
+    /**
+     * Get all of the survey_answers for the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function survey_answers(): HasMany
+    {
+        return $this->hasMany(SurveyAnswer::class);
     }
 }

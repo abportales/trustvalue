@@ -15,6 +15,7 @@ use App\Http\Controllers\ApiProductController;
 use App\Http\Controllers\ApiQueryAttendanceController;
 use App\Http\Controllers\ApiQuestionController;
 use App\Http\Controllers\ApiRegionController;
+use App\Http\Controllers\ApiSurveyAnswerController;
 use App\Http\Controllers\ApiSurveyController;
 use App\Http\Controllers\ApiUserController;
 use Illuminate\Support\Facades\Route;
@@ -54,6 +55,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('products', ApiProductController::class)->except('update');
         Route::apiResource('surveys', ApiSurveyController::class);
         Route::apiResource('questions', ApiQuestionController::class);
+        Route::apiResource('survey-answers', ApiSurveyAnswerController::class)->only('store');
         Route::apiResource('evaluations', ApiEvaluationController::class);
         Route::apiResource('evaluation-questions', ApiEvaluationQuestionController::class);
         Route::apiResource('evaluation-answers', ApiEvaluationAnswerController::class)->only('store');
@@ -62,8 +64,6 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');
         Route::post('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'updateByFolio'])->name('announcements-by-folio.update');
         Route::delete('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'destroyByFolio'])->name('announcements-by-folio.destroy');
-        Route::delete('surveys-by-name/{survey:name}', [ApiSurveyController::class, 'destroyByName'])->name('surveys-by-name.destroy');
-        Route::put('questions-by-name/{question}', [ApiQuestionController::class, 'updateByName'])->name('questions-by-name.update');
         
         /**
          * Updates with files (convert put to post)
@@ -80,6 +80,5 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
          * Queries
          */
         Route::get('employees-daily-reason', [ApiQueryAttendanceController::class, 'EmployeesDailyReason'])->name('employees-daily-reason.query');
-        Route::post('answered-survey', [ApiSurveyController::class, 'answeredSurvey'])->name('answered-survey.query');
     });
 });

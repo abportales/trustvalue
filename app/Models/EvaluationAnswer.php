@@ -31,9 +31,14 @@ class EvaluationAnswer extends Model
             $evaluation_answers = collect();
             $evaluation_questions = Evaluation::find($data['evaluation_id'])->evaluation_questions();
             if ($evaluation_questions->count() != count($data['answer'])) {
-                ErrorRequest::genericErrors(["No enviaste todas las respuestas de la evaluación"], $title);
+                ErrorRequest::genericErrors(["No enviaste todas las respuestas de la evaluación, (deberían ser {$evaluation_questions->count()})"], $title);
             }
-            $evaluation_questions->each(function ($evaluation_question) use (&$iterator, &$evaluation_answers, $data, $user_id) {
+            $evaluation_questions->each(function ($evaluation_question) use (&$iterator, &$evaluation_answers, $data, $user_id, $title) {
+                //verificamos que esa respuesta no exista
+                $exists = EvaluationAnswer::where([['user_id', $user_id], ['evaluation_question_id', $evaluation_question->id]])->first();
+                if (isset($exists)) {
+                    ErrorRequest::genericErrors(["Ya has contestado la evaluación {$evaluation_question->evaluation->title}"], $title);
+                }
                 $evaluation_answer = EvaluationAnswer::create([
                     'user_id' => $user_id,
                     'answer' => $data['answer'][$iterator],

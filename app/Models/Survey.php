@@ -2,14 +2,13 @@
 
 namespace App\Models;
 
-use App\Custom\ErrorRequest;
+use App\Custom\Queries;
 use App\Events\SurveyCreated;
 use App\Events\SurveyDeleted;
 use App\Events\SurveyUpdated;
-use Exception;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
@@ -18,7 +17,7 @@ class Survey extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $with = ['questions', 'receiver_user'];
+    protected $with = ['questions'];
 
     protected $fillable = ['name'];
 
@@ -29,134 +28,142 @@ class Survey extends Model
     ];
 
     /**
-     * detonar eventos
-     */
-    protected $dispatchesEvents = [
-        // 'created' => SurveyCreated::class, los detonamos desde los métodos.
-        // 'updated' => SurveyUpdated::class,
-        'deleted' => SurveyDeleted::class,
-    ];
-
-    /**
      * Si el usuario logeado es un empleado mostrara todas las encuestas que tiene y puede contestar, si es un admin
      * mostrara todas las encuestas de todos los empleados
      */
-    static function indexModel(User $user)
+    static function indexModel(array $data, User $user)
     {
+        $paginate = $data['paginate'] ?? 50;
         if ($user->isAdmin) {
-            return Survey::paginate(50);
+            $query = (new Survey())->newQuery();
+            if (array_key_exists('brand_id', $data)) {
+                $ids = self::getAllUsersRelatedWithThisBrand($data['brand_id']);
+                $query->whereIn('id', $ids);
+            }
+            if (array_key_exists('user_id', $data)) {
+                $survey_ids_with_user_id = Survey::join('survey_user', 'survey_user.survey_id', '=', 'surveys.id')
+                    ->join('users', 'survey_user.user_id', '=', 'users.id')
+                    ->where('users.id', $data['user_id'])
+                    ->pluck('surveys.id')
+                    ->toArray();
+                $query->whereIn('id', $survey_ids_with_user_id);
+            }
+            Queries::betweenDates($query, $data, 'updated_at');
+            return $query->paginate($paginate);
         } else {
             $notAnsweredSurveys = collect();
-            $user->surveys()->each(function ($survey) use (&$notAnsweredSurveys) {
-                if (!$survey->isAnswered()) {
+            foreach ($user->surveys as $survey) {
+                if (!$survey->isAnswered($user)) {
                     $notAnsweredSurveys->add($survey);
                 }
-            });
-            return $notAnsweredSurveys->paginate(50);
+            }
+            return $notAnsweredSurveys->paginate($paginate);
         }
     }
 
     /**
-     * Debemos tener en cuenta que cada usuario podra contestar la encuesta que le fue enviada, cada empleado
-     * necesita una encuesta personal, por eso se crea dicha encuesta con las preguntas, para que cada usuario
-     * pueda responderla.
+     * Se tendra una tabla muchos a muchos entre users y encuestas, con esto tenemos la integridad que todos tendran 
+     * la misma, y la tabla cambiante sera donde se guarden unicamente las respuestas
      */
     static function storeModel(array $data)
     {
         return DB::transaction(function () use ($data) {
-            $surveys = [];
-            foreach ($data['receiver_user_id'] as $user_id) {
-                $survey = Survey::create($data);
-                foreach ($data['question'] as $data_question) {
-                    $question = new Question($data_question);
-                    $question->survey_id = $survey->id;
-                    $question->save();
-                }
-                $survey->receiver_user_id = $user_id;
-                $survey->save();
-                $survey->questions;
-                $surveys[] = $survey;
-                broadcast(new SurveyCreated($survey));
+            $survey = Survey::create($data);
+            foreach ($data['question'] as $data_question) {
+                $question = new Question($data_question);
+                $question->survey_id = $survey->id;
+                $question->save();
             }
-            return $surveys;
-        }, 3);
+            $survey->questions;
+            $survey->users()->attach($data['receiver_user_id']);
+            //emitimos la notificacion para cada empleado
+            $survey->users()->each(function ($user) use ($survey) {
+                broadcast(new SurveyCreated($survey, $user->id));
+            });
+            return $survey;
+        }, 2);
     }
 
     /**
-     * En este caso solo podremos modificar el nombre y el usuario al que va dirigido  
+     * En este caso solo podremos modificar el nombre y se notificara a todos los empleados
      */
     function updateModel(array $data)
     {
-        $this->fill($data);
-        if (array_key_exists('receiver_user_id', $data)) {
-            $this->receiver_user_id = $data['receiver_user_id'];
-        }
-        $this->save();
-        broadcast(new SurveyUpdated($this));
+        $this->update($data);
+        $this->users()->each(function ($user) {
+            broadcast(new SurveyUpdated($this, $user->id));
+        });
         return $this;
     }
 
     /**
-     * Borra un conjunto de encuestas, 
+     * elimina todo lo relacionado con la encuesta.
      */
-    static function deleteGroupByName(string $name): string
+    function deleteModel()
     {
-        return DB::transaction(function () use ($name) {
-            $ids = '';
-            Survey::where('name', $name)->each(function ($survey) use (&$ids) {
-                $ids .= "{$survey->id}, ";
-                $survey->questions()->delete();
-                $survey->delete();
-            });
-            return $ids;
-        }, 3);
+        $this->questions()->each(function ($question) {
+            $question->survey_answers()->delete();
+        });
+        $this->questions()->delete();
+        $this->users()->each(function ($user) {
+            broadcast(new SurveyDeleted($this, $user->id));
+        });
+        $this->users()->detach();
+        $this->delete();
     }
 
     /**
-     * busca la encuesta y compara el campo con los datos enviados, para verificar si es correcto
+     * Verifica que todas las preguntas de la encuesta estan contestadas
+     * obtenemos  y comparamos las respuestas que ha hecho el usuario, con las preguntas
+     * de la encuesta que recibio, si son iguales es porque ya la contesto, y no deberia ver esa encuesta
+     * si no tiene ninguna respuesta de esa encuesta o le falta alguna, se le mostrara esa encuesta.
      */
-    public static function answeredSurveyModel(array $data, int $user_id, string $title)
+    private function isAnswered(User $user): bool
     {
-        return DB::transaction(function () use ($data, $user_id, $title) {
-            $survey = Survey::find($data['survey_id']);
-            if ($survey->receiver_user_id != $user_id) {
-                ErrorRequest::genericErrors(["La encuesta que tratas de responder no corresponde con el usuario logeado."], $title);
-            }
-            try {
-                $iterator = 0;
-                $survey->questions()->each(function ($question) use ($data, &$iterator) {
-                    if ($question->is_boolean) {
-                        if ($data['answer'][$iterator] == 1 || $data['answer'][$iterator] == 0) {
-                            $question->answer_boolean = $data['answer'][$iterator];
-                            $question->save();
-                        } else {
-                            throw new Exception("La pregunta {$question->name} espera un valor booleano (1|0).");
-                        }
-                    } else {
-                        $question->answer_quantity = $data['answer'][$iterator];
-                        $question->save();
-                    }
-                    $iterator++;
-                });
-            } catch (Exception $e) {
-                ErrorRequest::genericErrors(["Ocurrio un error al almacenar las respuestas: '{$e->getMessage()}', (verifica que enviaste todas las respuestas y del tipo correcto)"], $title);
-            }
-            return $survey->fresh();
-        }, 3);
+        //si no tiene ninguna pregunta, es obvio que no la ha contestado, regresamos directamente el false.
+        if ($this->questions->isEmpty()) return false;
+        $answered_question_ids = [];
+        $questions_ids = $this->questions()->pluck('id')->toArray();
+        $user->survey_answers()->each(function ($survey_answer) use (&$answered_question_ids) {
+            $answered_question_ids[] = $survey_answer->question_id;
+        });
+        /** intersec nos retorna el numero de elementos que existen en ambos arreglos, 
+         * pero el usuario puede tener contestadas muchas evaluaciones, entonces al hacer el intersec nos regresaria
+         * el arreglo actual de la evaluacion que estamos analizando y si esa cuenta de elementos es la misma
+         * es porque ya la contesto
+         */
+        $intersects = array_intersect($questions_ids, $answered_question_ids);
+        return count($intersects) == count($questions_ids) ? true : false;
     }
 
     /**
-     * Verrifica si la encuesta tiene todos las preguntas contestadas.
+     * se hacen 3 consultas basadas en los 3 tipos de usuarios que existen, se unifican y se mandan los ids de estos
+     * para despues ser filtrados.
      */
-    function isAnswered(): bool
+    static function getAllUsersRelatedWithThisBrand(int $id): array
     {
-        //el each no nos permite salir de la funcion con el "return false", solo rompe la funcion callback
-        foreach ($this->questions as $question) {
-            if (!$question->isAnswered()) {
-                return false;
-            }
-        }
-        return true;
+        $survey_ids_with_user_id = collect();
+        $survey_ids_with_user_id->add(Survey::join('survey_user', 'survey_user.survey_id', '=', 'surveys.id')
+            ->join('users', 'survey_user.user_id', '=', 'users.id')
+            ->join('branch_offices', 'branch_offices.id', '=', 'users.branch_office_id')
+            ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
+            ->join('brands', 'brands.id', '=', 'regions.brand_id')
+            ->where('brands.id', $id)
+            ->pluck('surveys.id'));
+
+        $survey_ids_with_user_id->add(Survey::join('survey_user', 'survey_user.survey_id', '=', 'surveys.id')
+            ->join('users', 'survey_user.user_id', '=', 'users.id')
+            ->join('regions', 'regions.id', '=', 'users.region_id')
+            ->join('brands', 'brands.id', '=', 'regions.brand_id')
+            ->where('brands.id', $id)
+            ->pluck('surveys.id'));
+
+        $survey_ids_with_user_id->add(Survey::join('survey_user', 'survey_user.survey_id', '=', 'surveys.id')
+            ->join('users', 'survey_user.user_id', '=', 'users.id')
+            ->join('brands', 'brands.id', '=', 'users.brand_id')
+            ->where('brands.id', $id)
+            ->pluck('surveys.id'));
+        return $survey_ids_with_user_id->collapse()->toArray();
     }
 
     /**
@@ -164,9 +171,9 @@ class Survey extends Model
      *
      * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
      */
-    public function receiver_user(): BelongsTo
+    public function users(): BelongsToMany
     {
-        return $this->belongsTo(User::class, 'receiver_user_id', 'id',);
+        return $this->belongsToMany(User::class);
     }
 
     /**

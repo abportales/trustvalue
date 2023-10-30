@@ -112,6 +112,20 @@ class ApiEvaluationAnswerControllerTest extends TestCase
     }
 
     /**
+     * store normal. @test
+     * @depends store_ok
+     */
+    public function store_error_already_answered()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/evaluation-answers', self::$data, ['Authorization' => env('TOKEN_EMP')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Ya has contestado la evaluaci')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
      * Datatables ok. @test
      * @depends store_ok
      */

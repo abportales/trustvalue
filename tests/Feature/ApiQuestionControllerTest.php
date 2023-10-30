@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Illuminate\Http\Response;
 use Tests\TestCase;
 
@@ -146,26 +144,6 @@ class ApiQuestionControllerTest extends TestCase
     }
 
     /**
-     * Update normal. @test
-     * @adepends update_just_one_field_ok
-     */
-    public function update_by_name_ok()
-    {
-        $updated_data = [
-            'name' => 'name_test_again',
-            'is_boolean' => 0
-        ];
-        //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/questions-by-name/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
-        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
-        $response
-            ->assertSee('Successful update!')
-            ->assertSee('name_test_again')
-            ->assertSee('false')
-            ->assertStatus(Response::HTTP_OK);
-    }
-
-    /**
      * Update error. @test
      * @depends update_ok
      */
@@ -204,7 +182,7 @@ class ApiQuestionControllerTest extends TestCase
         $response = $this->get('/api/questions', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee('name_test_again')
+            ->assertSee('name_test_updated')
             ->assertStatus(Response::HTTP_OK);
     }
 

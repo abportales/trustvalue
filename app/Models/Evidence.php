@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Custom\ErrorRequest;
 use App\Custom\File;
+use App\Custom\Queries;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -32,6 +33,27 @@ class Evidence extends Model
     ];
 
     protected const PATH = 'evidences';
+
+    /**filtros para la busqueda de evidencia */
+    static function indexModel(array $data)
+    {
+        if (!empty($data)) {
+            $query = (new Evidence)->newQuery();
+            if (array_key_exists('brand_id', $data)) {
+                $query->join('branch_offices', 'branch_offices.id', '=', 'evidences.branch_office_id')
+                    ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
+                    ->join('brands', 'brands.id', '=', 'regions.brand_id')
+                    ->where('brands.id', $data['brand_id']);
+            }
+            if (array_key_exists('user_id', $data)) {
+                $query->where('user_id', $data['user_id']);
+            }
+            Queries::betweenDates($query, $data, 'created_at');
+            return $query->latest('evidences.created_at')->paginate(50);
+        } else {
+            return Evidence::latest()->paginate(50);
+        }
+    }
 
     /**
      * Store

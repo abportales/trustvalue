@@ -16,7 +16,7 @@ class ApiEvaluationAnswerController extends Controller
      */
     public function store(EvaluationAnswerRequest $request)
     {
-        $title = 'Stores the answers to the evaluation v23.10.14';
+        $title = 'Stores the answers to the evaluation v23.10.15';
         $evaluation_answer = EvaluationAnswer::storeModel($request->validated(), $request->user()->id, $title);
         return HandleResponse::storeJson($title, $evaluation_answer);
     }

@@ -14,9 +14,11 @@ class ApiEvidenceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(EvidenceRequest $request)
     {
-        return HandleResponse::indexJson('Gets all evidences v23.9.8', Evidence::latest()->paginate(50));
+        $title = empty($request->validated()) ? 'Gets all evidences v23.10.15' : 'Gets all evidences with filters v23.10.15';
+        $data = Evidence::indexModel($request->validated());
+        return HandleResponse::indexJson($title, $data);
     }
 
     /**
