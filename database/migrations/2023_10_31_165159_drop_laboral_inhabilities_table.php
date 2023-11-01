@@ -14,6 +14,7 @@ return new class extends Migration
     public function up()
     {
         Schema::dropIfExists('laboral_inhabilities');
+        Schema::dropIfExists('holidays');
     }
 
     /**

@@ -213,6 +213,20 @@ class User extends Authenticatable
         }
     }
 
+    /** 
+     * verificamos cuantos dias tiene disponible el empleado 
+     **/
+    function getRemainingDaysForVacations()
+    {
+        $worked_years = $this->start_date->diffInYears(today());
+        $days_granted = LawHoliday::where('worked_years', $worked_years)->first()->days_granted;
+        $spended_days = 0;
+        LaboralAbsence::where('user_id',$this->id)->each(function ($laboral_absence) use(&$spended_days){
+            $spended_days += $laboral_absence->end_vacation_date->diffInDays($laboral_absence->start_vacation_date);
+        });
+        return $days_granted - $spended_days;
+    }
+
     /**
      * Relationships
      */
@@ -315,5 +329,15 @@ class User extends Authenticatable
     public function survey_answers(): HasMany
     {
         return $this->hasMany(SurveyAnswer::class);
+    }
+
+    /**
+     * Get all of the laboral_absences for the User
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function laboral_absences(): HasMany
+    {
+        return $this->hasMany(LaboralAbsence::class);
     }
 }

@@ -16,7 +16,7 @@ class ApiSurveyController extends Controller
     public function index(SurveyRequest $request)
     {
         $data = Survey::indexModel($request->validated(), $request->user());
-        return HandleResponse::indexJson('Get all surveys v23.10.16', $data);
+        return HandleResponse::indexJson('Get all surveys v23.10.17', $data);
     }
 
     /**

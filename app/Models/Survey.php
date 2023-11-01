@@ -37,7 +37,7 @@ class Survey extends Model
         if ($user->isAdmin) {
             if (array_key_exists('missings', $data)) {
                 $missingsSurveys = collect();
-                User::with('surveys')->has('surveys')
+                User::with('surveys', 'surveys.users')->has('surveys')
                     ->each(function ($user) use ($missingsSurveys, $data) {
                         foreach ($user->surveys as $survey) {
                             if ($data['missings'] == 1 && !$survey->isAnswered($user)) {

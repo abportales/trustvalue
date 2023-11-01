@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Custom\HandleResponse;
+use App\Http\Requests\LaboralAbsenceRequest;
 use App\Models\LaboralAbsence;
 use Illuminate\Http\Request;
 
@@ -12,9 +14,8 @@ class ApiLaboralAbsenceController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(LaboralAbsenceRequest $request)
     {
-        //
     }
 
     /**
@@ -23,9 +24,11 @@ class ApiLaboralAbsenceController extends Controller
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\Response
      */
-    public function store(Request $request)
+    public function store(LaboralAbsenceRequest $request)
     {
-        //
+        $title = 'Stores a new laboral absence v23.11.01';
+        $data = LaboralAbsence::storeModel($request->validated(), $request->user(), $title);
+        return HandleResponse::storeJson($title, $data);
     }
 
     /**
@@ -36,7 +39,7 @@ class ApiLaboralAbsenceController extends Controller
      */
     public function show(LaboralAbsence $laboralAbsence)
     {
-        //
+        return HandleResponse::showJson('Shows a specific laboral absence v23.11.01', $laboralAbsence);
     }
 
     /**

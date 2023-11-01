@@ -41,7 +41,7 @@ class Evaluation extends Model
         if ($user->isAdmin) {
             if (array_key_exists('missings', $data)) {
                 $missingsEvaluations = collect();
-                User::with('evaluations')->has('evaluations')
+                User::with('evaluations', 'evaluations.users')->has('evaluations')
                     ->each(function ($user) use ($missingsEvaluations, $data) {
                         foreach ($user->evaluations as $evaluation) {
                             if ($data['missings'] == 1 && !$evaluation->isAnswered($user)) {
