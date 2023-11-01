@@ -15,8 +15,9 @@ class ApiEvaluationController extends Controller
      */
     public function index(EvaluationRequest $request)
     {
+        $title = empty($request->validated()) ? 'Get all evaluations v23.10.16' : 'Get all evaluations by filters v23.10.16';
         $data = Evaluation::indexModel($request->validated(), $request->user());
-        return HandleResponse::indexJson('Get all evaluations v23.10.14', $data);
+        return HandleResponse::indexJson($title, $data);
     }
 
     /**

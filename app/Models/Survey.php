@@ -35,6 +35,20 @@ class Survey extends Model
     {
         $paginate = $data['paginate'] ?? 50;
         if ($user->isAdmin) {
+            if (array_key_exists('missings', $data)) {
+                $missingsSurveys = collect();
+                User::with('surveys')->has('surveys')
+                    ->each(function ($user) use ($missingsSurveys, $data) {
+                        foreach ($user->surveys as $survey) {
+                            if ($data['missings'] == 1 && !$survey->isAnswered($user)) {
+                                $missingsSurveys->add($survey);
+                            } else if ($data['missings'] == 0 && $survey->isAnswered($user)) {
+                                $missingsSurveys->add($survey);
+                            }
+                        }
+                    });
+                return $missingsSurveys->paginate($paginate);
+            }
             $query = (new Survey())->newQuery();
             if (array_key_exists('brand_id', $data)) {
                 $ids = self::getAllUsersRelatedWithThisBrand($data['brand_id']);

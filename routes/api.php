@@ -10,6 +10,7 @@ use App\Http\Controllers\ApiEvaluationAnswerController;
 use App\Http\Controllers\ApiEvaluationController;
 use App\Http\Controllers\ApiEvaluationQuestionController;
 use App\Http\Controllers\ApiEvidenceController;
+use App\Http\Controllers\ApiLaboralAbsenceController;
 use App\Http\Controllers\ApiLaboralAttendanceController;
 use App\Http\Controllers\ApiProductController;
 use App\Http\Controllers\ApiQueryAttendanceController;
@@ -59,6 +60,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('evaluations', ApiEvaluationController::class);
         Route::apiResource('evaluation-questions', ApiEvaluationQuestionController::class);
         Route::apiResource('evaluation-answers', ApiEvaluationAnswerController::class)->only('store');
+        Route::apiResource('laboral-absences', ApiLaboralAbsenceController::class);
         
         /** Requests with another key */
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');

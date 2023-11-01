@@ -33,6 +33,7 @@ class EvaluationRequest extends FormRequest
                 'start_date' => 'sometimes|date|date_format:Y-m-d|before_or_equal:end_date',
                 'end_date' => 'sometimes|date|date_format:Y-m-d|after_or_equal:start_date',
                 'paginate' => 'sometimes|integer|min:10|max:1000',
+                'missings' => 'sometimes|integer|min:0|max:1',
             ];
         }
         if ($this->getMethod() == 'POST') { //store

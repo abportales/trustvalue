@@ -39,6 +39,20 @@ class Evaluation extends Model
     {
         $paginate = $data['paginate'] ?? 50;
         if ($user->isAdmin) {
+            if (array_key_exists('missings', $data)) {
+                $missingsEvaluations = collect();
+                User::with('evaluations')->has('evaluations')
+                    ->each(function ($user) use ($missingsEvaluations, $data) {
+                        foreach ($user->evaluations as $evaluation) {
+                            if ($data['missings'] == 1 && !$evaluation->isAnswered($user)) {
+                                $missingsEvaluations->add($evaluation);
+                            } else if ($data['missings'] == 0 && $evaluation->isAnswered($user)) {
+                                $missingsEvaluations->add($evaluation);
+                            }
+                        }
+                    });
+                return $missingsEvaluations->paginate($paginate);
+            }
             $query = (new Evaluation())->newQuery();
             if (array_key_exists('brand_id', $data)) {
                 $ids = self::getAllUsersRelatedWithThisBrand($data['brand_id']);

@@ -229,10 +229,24 @@ class ApiSurveyControllerTest extends TestCase
      * Datatables normal. @test
      * @depends update_ok
      */
+    public function index_datatables_with_missing_filter()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/surveys?missings=1', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('name_test_again')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Datatables normal. @test
+     * @depends update_ok
+     */
     public function index_datatables_with_all_filters()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/surveys?brand_id=1&user_id=2&start_date=2023-10-01&end_date=2023-10-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/surveys?brand_id=1&user_id=2&start_date=2023-01-01&end_date=2023-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')

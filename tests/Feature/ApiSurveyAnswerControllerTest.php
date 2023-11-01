@@ -141,6 +141,20 @@ class ApiSurveyAnswerControllerTest extends TestCase
     }
 
     /**
+     * Datatables normal. @test
+     * @depends store_ok
+     */
+    public function index_datatables_with_missing_filter()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->get('/api/surveys?missings=0', ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('NO_BORRAR') //verificamos que puede ver la encuesta q se le envio
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
      * clean_questions_for_future_tests @test
      * @depends index_datatables_ok_for_employee_survey_answered
      */

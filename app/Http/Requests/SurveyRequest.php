@@ -32,6 +32,7 @@ class SurveyRequest extends FormRequest
                 'brand_id' => ['sometimes', 'integer', Rule::exists('brands', 'id')->whereNull('deleted_at')],
                 'start_date' => 'sometimes|date|date_format:Y-m-d|before_or_equal:end_date',
                 'end_date' => 'sometimes|date|date_format:Y-m-d|after_or_equal:start_date',
+                'missings' => 'sometimes|integer|min:0|max:1',
             ];
         }
         if ($this->getMethod() == 'POST') { //store
