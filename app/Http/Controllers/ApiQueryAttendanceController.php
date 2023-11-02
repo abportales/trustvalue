@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Custom\HandleResponse;
 use App\Http\Requests\LaboralAttendanceRequest;
+use App\Models\LaboralAbsence;
 use App\Models\LaboralAttendance;
 use Illuminate\Http\JsonResponse;
 
@@ -18,19 +19,9 @@ class ApiQueryAttendanceController extends Controller
     function EmployeesDailyReason(LaboralAttendanceRequest $request): JsonResponse
     {
         $data = $request->validated();
-
-        $query = (new LaboralAttendance)->newQuery();
-        if (array_key_exists('brand_id', $data)) {
-            $query->join('branch_offices', 'branch_offices.id', '=', 'laboral_attendances.branch_office_id')
-                ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
-                ->join('brands', 'brands.id', '=', 'regions.brand_id')
-                ->where('brands.id', $data['brand_id']);
-        }
-        if (array_key_exists('user_id', $data)) {
-            $query->where('user_id', $data['user_id']);
-        }
-        $query->betweenDates($data);
-
-        return HandleResponse::indexJson('Query employees daily reason v23.9.8', $query->paginate(50));
+        $unionQuery = collect();
+        $unionQuery->add(LaboralAbsence::indexModel($data, true));
+        $unionQuery->add(LaboralAttendance::indexWithFilters($data, true));
+        return HandleResponse::indexJson('Query employees daily reason v23.11.01', $unionQuery->collapse()->paginate(50));
     }
 }

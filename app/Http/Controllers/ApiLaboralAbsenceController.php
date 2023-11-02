@@ -4,8 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Custom\HandleResponse;
 use App\Http\Requests\LaboralAbsenceRequest;
+use App\Http\Requests\LaboralAbsenceUpdatedRequest;
 use App\Models\LaboralAbsence;
-use Illuminate\Http\Request;
 
 class ApiLaboralAbsenceController extends Controller
 {
@@ -16,6 +16,9 @@ class ApiLaboralAbsenceController extends Controller
      */
     public function index(LaboralAbsenceRequest $request)
     {
+        $title = empty($request->validated()) ? 'Get all laboral absences v23.11.01' : 'Get all laboral absences with filters v23.11.01';
+        $data = LaboralAbsence::indexModel($request->validated(), false);
+        return HandleResponse::indexJson($title, $data);
     }
 
     /**
@@ -49,9 +52,12 @@ class ApiLaboralAbsenceController extends Controller
      * @param  \App\Models\LaboralAbsence  $laboralAbsence
      * @return \Illuminate\Http\Response
      */
-    public function update(Request $request, LaboralAbsence $laboralAbsence)
+    public function update(LaboralAbsenceUpdatedRequest $request, LaboralAbsence $laboralAbsence)
     {
-        //
+        $title = 'Updates an existing laboral absence v23.11.01';
+        $msg = [];
+        $data = $laboralAbsence->updateModel($request->validated(), $title, $msg);
+        return HandleResponse::updateJsonWithMsgs($title, $data, $msg);
     }
 
     /**
@@ -62,6 +68,8 @@ class ApiLaboralAbsenceController extends Controller
      */
     public function destroy(LaboralAbsence $laboralAbsence)
     {
-        //
+        $msg = [];
+        $laboralAbsence->deleteModel($msg);
+        return HandleResponse::deleteJsonWithMsgs('Deletes a specific laboral absence v23.11.01', $laboralAbsence->id, $msg);
     }
 }

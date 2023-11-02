@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Custom\HandleResponse;
 use App\Models\LawHoliday;
 use Illuminate\Http\Request;
 
@@ -14,7 +15,7 @@ class ApiLawHolidayController extends Controller
      */
     public function index()
     {
-        //
+        return HandleResponse::indexJson('Gets all law holidays v23.11.01', LawHoliday::paginate(50));
     }
 
     /**
@@ -36,7 +37,7 @@ class ApiLawHolidayController extends Controller
      */
     public function show(LawHoliday $lawHoliday)
     {
-        //
+        return HandleResponse::indexJson('Gets all law holidays v23.11.01', $lawHoliday);
     }
 
     /**

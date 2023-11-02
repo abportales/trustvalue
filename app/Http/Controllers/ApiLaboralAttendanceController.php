@@ -15,8 +15,8 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function index(LaboralAttendanceRequest $request)
     {
-        $title = empty($request->validated()) ? 'Gets all laboral attendances v23.9.8' : 'Gets all laboral attendances with filters v23.9.8';
-        $data = LaboralAttendance::indexWithFilters($request->validated(), $title);
+        $title = empty($request->validated()) ? 'Gets all laboral attendances v23.11.01' : 'Gets all laboral attendances with filters v23.11.01';
+        $data = LaboralAttendance::indexWithFilters($request->validated(), false);
         return HandleResponse::indexJson($title, $data);
     }
 

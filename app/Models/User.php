@@ -215,16 +215,22 @@ class User extends Authenticatable
 
     /** 
      * verificamos cuantos dias tiene disponible el empleado 
+     * @param int 0 for not happend nothing, different to 0 to ignore that id
+     * se hace el ajuste de mas 1, porque la diferencia no cuenta el dia actual, q seria el dia del comienzo de vacaciones.
      **/
-    function getRemainingDaysForVacations()
+    function getRemainingDaysForVacations(int $laboral_absences_id_to_ignore)
     {
-        $worked_years = $this->start_date->diffInYears(today());
-        $days_granted = LawHoliday::where('worked_years', $worked_years)->first()->days_granted;
-        $spended_days = 0;
-        LaboralAbsence::where('user_id',$this->id)->each(function ($laboral_absence) use(&$spended_days){
-            $spended_days += $laboral_absence->end_vacation_date->diffInDays($laboral_absence->start_vacation_date);
-        });
-        return $days_granted - $spended_days;
+        $granted_days = LawHoliday::getGrantedDays($this->start_date);
+        $spended_days = 0; //numero de dias concedidos de vacaciones al empleado
+
+        LaboralAbsence::where([['user_id', $this->id], ['reason', LaboralAbsence::REASONS[2]]])
+            ->each(function ($laboral_absence) use (&$spended_days, $laboral_absences_id_to_ignore) {
+                if ($laboral_absence->id != $laboral_absences_id_to_ignore) {
+                    // $spended_days += ($laboral_absence->start_vacation_date->diffInDays($laboral_absence->end_vacation_date) + 1);
+                    $spended_days += LawHoliday::calculatedDiffInDaysBetween($laboral_absence->start_vacation_date, $laboral_absence->end_vacation_date);
+                }
+            });
+        return ($granted_days - $spended_days);
     }
 
     /**

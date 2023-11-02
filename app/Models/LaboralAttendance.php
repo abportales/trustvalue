@@ -42,19 +42,20 @@ class LaboralAttendance extends Model
     /**
      * Consulta dependiendo de los filtros: marca, usuario, fechas inicio/fin
      */
-    static function indexWithFilters(array $data)
+    static function indexWithFilters(array $data, bool $raw)
     {
         $query = (new LaboralAttendance)->newQuery();
         if (array_key_exists('brand_id', $data)) {
-            $query->join('branch_offices', 'branch_offices.id', '=', 'laboral_attendances.branch_office_id')
-                ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
-                ->join('brands', 'brands.id', '=', 'regions.brand_id')
-                ->where('brands.id', $data['brand_id']);
+            $ids = self::getLaboralAttendancesIdsRelatedWithThisBrand($data['brand_id']);
+            $query->whereIn('id', $ids);
         }
         if (array_key_exists('user_id', $data)) {
             $query->where('user_id', $data['user_id']);
         }
         $query->betweenDates($data);
+        if ($raw) {
+            return $query->get();
+        }
         return $query->paginate(50);
     }
 
@@ -102,6 +103,39 @@ class LaboralAttendance extends Model
         $this->end_work_day = now();
         $this->save();
         return $this;
+    }
+
+    /**
+     * se hacen 3 consultas basadas en los 3 tipos de usuarios que existen, se unifican y se mandan los ids de estos
+     * para despues ser filtrados.
+     */
+    static function getLaboralAttendancesIdsRelatedWithThisBrand(int $id): array
+    {
+        $laboral_attendances_ids_trought_user_id = collect();
+        $laboral_attendances_ids_trought_user_id->add(
+            LaboralAttendance::join('users', 'laboral_attendances.user_id', '=', 'users.id')
+                ->join('branch_offices', 'branch_offices.id', '=', 'users.branch_office_id')
+                ->join('regions', 'regions.id', '=', 'branch_offices.region_id')
+                ->join('brands', 'brands.id', '=', 'regions.brand_id')
+                ->where('brands.id', $id)
+                ->pluck('laboral_attendances.id')
+        );
+
+        $laboral_attendances_ids_trought_user_id->add(
+            LaboralAttendance::join('users', 'laboral_attendances.user_id', '=', 'users.id')
+                ->join('regions', 'regions.id', '=', 'users.region_id')
+                ->join('brands', 'brands.id', '=', 'regions.brand_id')
+                ->where('brands.id', $id)
+                ->pluck('laboral_attendances.id')
+        );
+
+        $laboral_attendances_ids_trought_user_id->add(
+            LaboralAttendance::join('users', 'laboral_attendances.user_id', '=', 'users.id')
+                ->join('brands', 'brands.id', '=', 'users.brand_id')
+                ->where('brands.id', $id)
+                ->pluck('laboral_attendances.id')
+        );
+        return $laboral_attendances_ids_trought_user_id->collapse()->toArray();
     }
 
     /************************************************************** Atributos */
