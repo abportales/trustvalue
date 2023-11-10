@@ -17,6 +17,7 @@ use App\Http\Controllers\ApiProductController;
 use App\Http\Controllers\ApiQueryAttendanceController;
 use App\Http\Controllers\ApiQuestionController;
 use App\Http\Controllers\ApiRegionController;
+use App\Http\Controllers\ApiSimulatorController;
 use App\Http\Controllers\ApiSurveyAnswerController;
 use App\Http\Controllers\ApiSurveyController;
 use App\Http\Controllers\ApiUserController;
@@ -50,7 +51,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('regions', ApiRegionController::class);
         Route::apiResource('branch-offices', ApiBranchOfficeController::class);
         Route::apiResource('employee-types', ApiEmployeeTypeController::class);
-        Route::apiResource('users', ApiUserController::class);
+        Route::apiResource('users', ApiUserController::class)->except('update');
         Route::apiResource('laboral-attendances', ApiLaboralAttendanceController::class);
         Route::apiResource('evidences', ApiEvidenceController::class)->except('update');
         Route::apiResource('announcements', ApiAnnouncementController::class)->except('update');
@@ -63,6 +64,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::apiResource('evaluation-answers', ApiEvaluationAnswerController::class)->only('store');
         Route::apiResource('laboral-absences', ApiLaboralAbsenceController::class)->except('update');
         Route::apiResource('law-holidays', ApiLawHolidayController::class)->only('index','show');
+        Route::apiResource('simulators', ApiSimulatorController::class);
 
         /** Requests with another key */
         Route::get('announcements-by-folio/{announcement:folio}', [ApiAnnouncementController::class, 'showByFolio'])->name('announcements-by-folio.show');
@@ -77,6 +79,7 @@ Route::group(['middleware' => ['auth:sanctum']], function () {
         Route::post('companies/{company}', [ApiCompanyController::class, 'update'])->name('companies.update');
         Route::post('products/{product}', [ApiProductController::class, 'update'])->name('products.update');
         Route::post('laboral-absences/{laboral_absence}', [ApiLaboralAbsenceController::class, 'update'])->name('laboral-absences.update');
+        Route::post('users/{user}', [ApiUserController::class, 'update'])->name('users.update');
 
         /** Excel import */
         Route::post('products-import', [ApiProductController::class, 'importProducts'])->name('products.import');

@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Custom\HandleResponse;
 use App\Http\Requests\UserRequest;
+use App\Http\Requests\UserUpdatedRequest;
 use App\Models\User;
 
 class ApiUserController extends Controller
@@ -28,7 +29,7 @@ class ApiUserController extends Controller
     public function store(UserRequest $request)
     {
         $response = User::store($request->validated());
-        return HandleResponse::storeJson('Stores a new user v23.9.8', $response);
+        return HandleResponse::storeJson('Stores a new user v23.11.02', $response);
     }
 
     /**
@@ -49,10 +50,11 @@ class ApiUserController extends Controller
      * @param  \App\Models\User  $user
      * @return \Illuminate\Http\Response
      */
-    public function update(UserRequest $request, User $user)
+    public function update(UserUpdatedRequest $request, User $user)
     {
-        $response = $user->updateModel($request->validated());
-        return HandleResponse::updateJson('Updates an existing user v23.9.8', $response);
+        $msg = [];
+        $response = $user->updateModel($request->validated(), $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates an existing user v23.11.02', $response, $msg);
     }
 
     /**
@@ -63,7 +65,8 @@ class ApiUserController extends Controller
      */
     public function destroy(User $user)
     {
-        $user->delete();
-        return HandleResponse::deleteJson('Deletes a specific user v23.9.1', $user->id);
+        $msg = [];
+        $user->deleteModel($msg);
+        return HandleResponse::deleteJsonWithMsgs('Deletes a specific user v23.9.1', $user->id, $msg);
     }
 }

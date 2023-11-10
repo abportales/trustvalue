@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Custom\ErrorRequest;
+use App\Custom\File;
+use Exception;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -20,6 +22,8 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
+    protected const PATH = 'profile_pictures';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -29,6 +33,7 @@ class User extends Authenticatable
         'key_phone',
         'remember_token',
         'username_verified_at',
+        'profile_picture'
     ];
 
     /**
@@ -55,6 +60,7 @@ class User extends Authenticatable
         'username_verified_at' => 'datetime:Y-m-d H:i:s',
         'birthdate' => 'datetime:Y-m-d',
         'start_date' => 'datetime:Y-m-d',
+        'limited_attendance' => 'boolean'
     ];
 
     protected $with = [
@@ -127,6 +133,9 @@ class User extends Authenticatable
     public static function store(array $data)
     {
         $user = new User($data);
+        if (array_key_exists('profile_picture', $data)) {
+            $user->profile_picture = File::createFile($data['profile_picture'], '', $user->fullName, self::PATH);
+        }
         if ($user->limited_attendance) { //debe estar relacionado con la sucursal
             $user->branch_office_number = $user->branch_office->number;
             $user->region_id = null;
@@ -147,14 +156,18 @@ class User extends Authenticatable
      * hay que tener en cuanta que debemos actualizar el numero de la sucursal o la region segun sea el caso
      * por la varible de limited_attendance
      */
-    public function updateModel(array $data)
+    public function updateModel(array $data, array &$msg)
     {
         $this->fill($data);
+        if (array_key_exists('profile_picture', $data)) {
+            $this->profile_picture = File::replace_file($data['profile_picture'], '', $this->fullName, self::PATH, $this->profile_picture, $msg);
+        }
+        //si las tiene limitadas (porque esta casado con una sucursal)
         if ($this->limited_attendance) { //debe estar relacionado con la sucursal
             $this->branch_office_number = $this->branch_office->number;
             $this->region_id = null;
             $this->brand_id = null;
-        } else {
+        } else { //cuando limited_attendance = 0
             array_key_exists('brand_id', $data) ? $this->region_id = null : $this->brand_id = null;
             $this->branch_office_id = null;
             $this->branch_office_number = null;
@@ -165,6 +178,16 @@ class User extends Authenticatable
         //quitamos las relaciones ya que al actualizarlas no coinciden
         $this->unsetRelations();
         return $this;
+    }
+
+    /**
+     * Elimina el usuario y los archivos relacionados.
+     */
+    function deleteModel(array &$msg): void
+    {
+        $msg[] = File::deleteFile($this->profile_picture);
+        $msg = array_filter($msg);
+        $this->delete();
     }
 
     /**
@@ -187,13 +210,23 @@ class User extends Authenticatable
 
     /**
      * Assert if the user is admin
-     * https://laravel.com/docs/9.x/eloquent-mutators#defining-a-mutator
      * @return \Illuminate\Database\Eloquent\Casts\Attribute
      */
     protected function isAdmin(): Attribute
     {
         return Attribute::make(
             get: fn ($value) => $this->getRoleNames()[0] == 'administrador' ?? false,
+        );
+    }
+
+    /**
+     * return full name
+     * @return \Illuminate\Database\Eloquent\Casts\Attribute
+     */
+    protected function fullName(): Attribute
+    {
+        return Attribute::make(
+            get: fn ($value) => "{$this->name} {$this->surnames}",
         );
     }
 
@@ -210,6 +243,18 @@ class User extends Authenticatable
             ErrorRequest::genericErrors([
                 'La key de tu dispositivo no coincide con la firmada el primer día de inicio de sesión'
             ], 'Login Error');
+        }
+    }
+
+    /**
+     * busca la ultima asistencia del empleado y regresa su sucursal, en caso contrario retorna un error.
+     */
+    function getBranchOfficeBasedOnLastCheckIn(): int
+    {
+        try {
+            return LaboralAttendance::where('user_id', $this->id)->latest()->first()->branch_office_id;
+        } catch (Exception $e) {
+            ErrorRequest::genericErrors(['Debes tener al menos una asistencia para localizar la sucursal a la que perteneces.'], 'simulators.index');
         }
     }
 

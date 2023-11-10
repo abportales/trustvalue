@@ -74,4 +74,14 @@ class BranchOffice extends Model
     {
         return $this->hasMany(Evidence::class);
     }
+
+    /**
+     * Get all of the simulators for the BranchOffice
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     */
+    public function simulators(): HasMany
+    {
+        return $this->hasMany(Simulator::class);
+    }
 }

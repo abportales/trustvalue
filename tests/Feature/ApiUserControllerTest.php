@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use Illuminate\Http\Response;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
@@ -87,6 +88,7 @@ class ApiUserControllerTest extends TestCase
     {
         self::$data['region_id'] = 1;
         self::$data['brand_id'] = 1;
+        self::$data['profile_picture'] = UploadedFile::fake()->create('profile.jpg');
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/users', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -165,14 +167,14 @@ class ApiUserControllerTest extends TestCase
     public function update_just_one_field_ok()
     {
         $updated_data = [
-            'name' => 'name_test_updated',
+            'profile_picture' => UploadedFile::fake()->create('profile.jpg')
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee('name_test_updated')    //campo nuevo
+            ->assertSee('removed')    //campo nuevo
             ->assertSee('surnames_test')        //campo anterior
             ->assertStatus(Response::HTTP_OK);
     }
@@ -187,7 +189,7 @@ class ApiUserControllerTest extends TestCase
             'name' => 'name_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
+        $response = $this->post('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertStatus(Response::HTTP_FORBIDDEN);
@@ -214,7 +216,7 @@ class ApiUserControllerTest extends TestCase
             'role' => 'administrador',
         ];
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->put('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->post('/api/users/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')

@@ -42,7 +42,7 @@ class UserRequest extends FormRequest
                 ],
             ];
         } else {
-            $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
+            $flexRule = 'required';
             return [
                 'limited_attendance' => [$flexRule, 'bool'],
                 //foreign required
@@ -74,6 +74,7 @@ class UserRequest extends FormRequest
                 'segment' => [$flexRule, 'string', 'max:100'],
                 //nullable
                 'birthdate' => ['nullable', 'date', 'date_format:Y-m-d'],
+                'profile_picture' => ['nullable', 'file'],
                 'role' => ['nullable', 'string', Rule::exists('roles', 'name')],
                 // 'branch_office_number' => ['nullable', 'integer', 'min:0', 'max:65535'], ***BE
             ];

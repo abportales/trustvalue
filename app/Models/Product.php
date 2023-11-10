@@ -7,6 +7,7 @@ use App\Custom\File;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
@@ -100,6 +101,21 @@ class Product extends Model
         $this->delete();
     }
 
+    /** methods */
+    /**
+     * multiplica el el precio por las piezas
+     */
+    function giveMeTheAmountBasedOnThePieces(int $pieces): float
+    {
+        return $this->price * $pieces;
+    }
+    /**
+     * divide el monto entre el costo del producto
+     */
+    function giveMeThePiecesBasedOnTheAmount(int $amount): float
+    {
+        return $amount / $this->price;
+    }
     /**
      * Get the brand that owns the Product
      *
@@ -108,5 +124,15 @@ class Product extends Model
     public function brand(): BelongsTo
     {
         return $this->belongsTo(Brand::class);
+    }
+
+    /**
+     * The simulators that belong to the Product
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function simulators(): BelongsToMany
+    {
+        return $this->belongsToMany(Simulator::class)->withPivot('amount', 'pieces');
     }
 }
