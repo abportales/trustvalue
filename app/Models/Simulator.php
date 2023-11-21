@@ -20,14 +20,14 @@ class Simulator extends Model
     protected $guarded = [];
 
     protected $hidden = [
-        'created_at',
-        'updated_at',
         'deleted_at',
     ];
 
     protected $casts = [
         'total_amount' => 'decimal:2',
         'total_pieces' => 'decimal:2',
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
 
 

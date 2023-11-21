@@ -20,8 +20,6 @@ class Announcement extends Model
     protected const PATH = 'announcements';
 
     protected $hidden = [
-        'created_at',
-        'updated_at',
         'deleted_at',
     ];
 
@@ -32,6 +30,8 @@ class Announcement extends Model
     protected $casts = [
         'validity_since' => 'datetime:Y-m-d',
         'validity_until' => 'datetime:Y-m-d',
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
         'all_users' => 'boolean'
     ];
 

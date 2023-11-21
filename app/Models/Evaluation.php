@@ -22,13 +22,13 @@ class Evaluation extends Model
     protected $guarded = ['receiver_user_id'];
 
     protected $hidden = [
-        'created_at',
-        'updated_at',
         'deleted_at',
     ];
 
     protected $casts = [
         'application_date' => 'datetime:Y-m-d',
+        'created_at' => 'datetime:Y-m-d H:i:s',
+        'updated_at' => 'datetime:Y-m-d H:i:s',
     ];
 
     /**
