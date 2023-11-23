@@ -54,7 +54,7 @@ class ApiUserController extends Controller
     {
         $msg = [];
         $response = $user->updateModel($request->validated(), $msg);
-        return HandleResponse::updateJsonWithMsgs('Updates an existing user v23.11.02', $response, $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates an existing user v23.11.03', $response, $msg);
     }
 
     /**

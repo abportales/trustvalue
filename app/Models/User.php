@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
@@ -158,26 +159,28 @@ class User extends Authenticatable
      */
     public function updateModel(array $data, array &$msg)
     {
-        $this->fill($data);
-        if (array_key_exists('profile_picture', $data)) {
-            $this->profile_picture = File::replace_file($data['profile_picture'], '', $this->fullName, self::PATH, $this->profile_picture, $msg);
-        }
-        //si las tiene limitadas (porque esta casado con una sucursal)
-        if ($this->limited_attendance) { //debe estar relacionado con la sucursal
-            $this->branch_office_number = $this->branch_office->number;
-            $this->region_id = null;
-            $this->brand_id = null;
-        } else { //cuando limited_attendance = 0
-            array_key_exists('brand_id', $data) ? $this->region_id = null : $this->brand_id = null;
-            $this->branch_office_id = null;
-            $this->branch_office_number = null;
-        }
-        //esta instruccion elimina los roles anteriores y activa solamente los del array
-        array_key_exists('role', $data) ? $this->syncRoles($data['role']) : '';
-        $this->save();
-        //quitamos las relaciones ya que al actualizarlas no coinciden
-        $this->unsetRelations();
-        return $this;
+        return DB::transaction(function () use ($data, &$msg) {
+            $this->fill($data);
+            if (array_key_exists('profile_picture', $data)) {
+                $this->profile_picture = File::replace_file($data['profile_picture'], '', $this->fullName, self::PATH, $this->profile_picture, $msg);
+            }
+            //si las tiene limitadas (porque esta casado con una sucursal)
+            if ($this->limited_attendance) { //debe estar relacionado con la sucursal
+                $this->branch_office_number = BranchOffice::find($this->branch_office_id)->number;
+                $this->region_id = null;
+                $this->brand_id = null;
+            } else { //cuando limited_attendance = 0
+                array_key_exists('brand_id', $data) ? $this->region_id = null : $this->brand_id = null;
+                $this->branch_office_id = null;
+                $this->branch_office_number = null;
+            }
+            //esta instruccion elimina los roles anteriores y activa solamente los del array
+            array_key_exists('role', $data) ? $this->syncRoles($data['role']) : '';
+            $this->save();
+            //quitamos las relaciones ya que al actualizarlas no coinciden
+            $this->unsetRelations();
+            return $this;
+        });
     }
 
     /**
