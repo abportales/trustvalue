@@ -70,8 +70,6 @@
                     let element = document.getElementById(e.announcement.id);
                     element.parentNode.removeChild(element);
                 })
-            //     }
-            // }
         </script>
     @endpush
 
