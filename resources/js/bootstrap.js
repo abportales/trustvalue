@@ -27,10 +27,10 @@ window.Echo = new Echo({
     wsHost: import.meta.env.VITE_PUSHER_HOST ?? `ws-${import.meta.env.VITE_PUSHER_APP_CLUSTER}.pusher.com`,
     wsPort: import.meta.env.VITE_PUSHER_PORT ?? 80,
     wssPort: import.meta.env.VITE_PUSHER_PORT ?? 443,
-    // forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https', //para pusher
-    forceTLS: false, //para websocket
-    encrypted: false, //para websocket
-    disableStats: true, //para websocket
+    forceTLS: (import.meta.env.VITE_PUSHER_SCHEME ?? 'https') === 'https', //para pusher
+    // forceTLS: false, //para websocket
+    // encrypted: false, //para websocket
+    // disableStats: true, //para websocket
     enabledTransports: ['ws', 'wss'],
     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,//added this line
 });
