@@ -354,7 +354,7 @@ class ApiLaboralAbsenceControllerTest extends TestCase
     public function index_datatables_ok_with_dates_filter()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/laboral-absences?start_date=2023-10-01&end_date=2023-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/laboral-absences?start_date=2023-10-01&end_date=2024-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('operador')
@@ -368,7 +368,7 @@ class ApiLaboralAbsenceControllerTest extends TestCase
     public function index_datatables_ok_with_all_filter()
     {
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/laboral-absences?brand_id=1&user_id=2&start_date=2023-10-01&end_date=2023-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get('/api/laboral-absences?brand_id=1&user_id=2&start_date=2023-10-01&end_date=2024-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('operador')

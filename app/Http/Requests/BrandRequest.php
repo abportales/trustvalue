@@ -26,13 +26,35 @@ class BrandRequest extends FormRequest
      */
     public function rules()
     {
-        $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
-        return [
-            'name' => [$flexRule, 'string', 'max:100', Rule::unique('brands', 'name')->whereNull('deleted_at')],
-            'company_id' => [$flexRule, 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
-            'description' => ['nullable', 'string', 'max:255'],
-            'color' => ['nullable', 'string', 'max:25'],
-        ];
+        if ($this->getMethod() == 'GET') {
+            return [
+                'company_id' => ['sometimes', 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
+            ];
+        }
+        if ($this->getMethod() == 'POST') {
+            return [
+                'name' => [
+                    'required', 'string', 'max:100', Rule::unique('brands', 'name')
+                        ->where('company_id', $this->company_id)
+                        ->whereNull('deleted_at')
+                ],
+                'company_id' => ['required', 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
+                'description' => ['nullable', 'string', 'max:255'],
+                'color' => ['nullable', 'string', 'max:25'],
+            ];
+        }
+        if ($this->getMethod() == 'PUT' || $this->getMethod() == 'PATCH') {
+            return [
+                'name' => [
+                    'required_with:company_id', 'string', 'max:100', Rule::unique('brands', 'name')
+                        ->where('company_id', $this->company_id)
+                        ->whereNull('deleted_at')
+                ],
+                'company_id' => ['required_with:name', 'integer', Rule::exists('companies', 'id')->whereNull('deleted_at')],
+                'description' => ['nullable', 'string', 'max:255'],
+                'color' => ['nullable', 'string', 'max:25'],
+            ];
+        }
     }
 
     /**

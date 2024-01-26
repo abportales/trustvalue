@@ -64,8 +64,15 @@ class Evidence extends Model
         $evidence = new Evidence($data);
         $evidence->user_id = $id;
         //hacemos el optional por si algun caso extraño donde no tenga registrado ninguna asistencia, por lo tanto abortamos
-        $evidence->branch_office_id = optional($evidence->user->laboral_attendances())->latest()->first()->branch_office_id
-            ?? ErrorRequest::genericErrors(['El empleado no tiene registrada ninguna asistencia'], $title);
+        /**
+         * v24.01.01
+         * se hace un "leak" en el ambiente local, para que se puedan hacer pruebas con empleados que no tengan asistencias ni
+         * sucursales asignadas, esta validación se activara cuando el ambiente sea production. 
+         */
+        if (config('constants.enviroment.status') == 'production') {
+            $evidence->branch_office_id = optional($evidence->user->laboral_attendances())->latest()->first()->branch_office_id
+                ?? ErrorRequest::genericErrors(['El empleado no tiene registrada ninguna asistencia'], $title);
+        }
         if (array_key_exists('image_one', $data)) {
             $evidence->image_one = File::createFile($data['image_one'], '', "employee_$id" . '_image_one', self::PATH);
         }

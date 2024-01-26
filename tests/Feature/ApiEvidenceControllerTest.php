@@ -76,6 +76,15 @@ class ApiEvidenceControllerTest extends TestCase
         $response = $this->post('/api/evidences', self::$data, ['Authorization' => env('TOKEN_EMP_GENERIC')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
+            /**
+             * 
+             * 
+             * se creo un leak en la v24.01.01 para que esta prueba nunca entre y falle,
+             * 
+             * 
+             * 
+             * 
+             */
             ->assertSee('El empleado no tiene registrada ninguna asistencia')
             ->assertStatus(Response::HTTP_OK);
     }

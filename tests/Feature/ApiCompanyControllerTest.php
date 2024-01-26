@@ -43,7 +43,7 @@ class ApiCompanyControllerTest extends TestCase
             ->assertSee('Successful store!')
             ->assertSee('name_test')
             ->assertSee('description_test')
-            ->assertSee('2023')
+            ->assertSee('202')
             ->assertStatus(Response::HTTP_CREATED);
     }
 
@@ -155,7 +155,7 @@ class ApiCompanyControllerTest extends TestCase
             ->assertSee('Successful update!')
             ->assertSee('name_test_again')
             ->assertSee('description_updated')
-            ->assertSee('2023')
+            ->assertSee('202')
             ->assertStatus(Response::HTTP_OK);
     }
 

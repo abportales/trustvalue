@@ -10,6 +10,7 @@ class ApiBrandControllerTest extends TestCase
 {
     const TABLES_NAME = 'brands';
     protected static $id = 1;
+    protected static $id2 = 1;
     protected static $data = [
         'name' => 'name_test',
         'company_id' => 99,
@@ -61,6 +62,8 @@ class ApiBrandControllerTest extends TestCase
             ->assertSee('description_test')
             ->assertSee('#FFFFFF')
             ->assertStatus(Response::HTTP_CREATED);
+
+        self::$id = $response->getOriginalContent()['data']['id'];
     }
 
     /**
@@ -75,6 +78,25 @@ class ApiBrandControllerTest extends TestCase
         $response
             ->assertSee('El valor del campo name ya est')
             ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * store normal. @test
+     * @depends store_error_foreign_keys_does_not_exists
+     */
+    public function store_ok_name_exists_but_different_company()
+    {
+        self::$data['company_id'] = 2;
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/brands', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful store!')
+            ->assertSee('name_test')
+            ->assertSee('description_test')
+            ->assertSee('#FFFFFF')
+            ->assertStatus(Response::HTTP_CREATED);
+        self::$id2 = $response->getOriginalContent()['data']['id'];
     }
 
     /**
@@ -95,7 +117,6 @@ class ApiBrandControllerTest extends TestCase
      */
     public function show_ok()
     {
-        self::$id = DB::table(self::TABLES_NAME)->latest()->first()->id;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->get('/api/brands/' . self::$id, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -122,18 +143,52 @@ class ApiBrandControllerTest extends TestCase
      * Update normal. @test
      * @depends show_ok
      */
+    public function update_just_one_field_fail()
+    {
+        $updated_data = [
+            'name' => 'description_test_updated',
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->put('/api/brands/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('El campo company id es obligatorio cuando name est')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+        /**
+     * Update normal. @test
+     * @depends show_ok
+     */
+    public function update_just_one_field2_fail()
+    {
+        $updated_data = [
+            'company_id' => 2,
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->put('/api/brands/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('El campo name es obligatorio cuando company id est')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * Update normal. @test
+     * @depends show_ok
+     */
     public function update_just_one_field_ok()
     {
         $updated_data = [
-            'name' => 'name_test_updated',
+            'description' => 'description_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->put('/api/brands/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee('name_test_updated')    //campo nuevo
-            ->assertSee('description_test')     //campo anterior
+            ->assertSee('description_test_updated')    //campo nuevo
+            ->assertSee('#FFFFFF')     //campo anterior
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -144,7 +199,7 @@ class ApiBrandControllerTest extends TestCase
     public function update_forbidden_for_employee()
     {
         $updated_data = [
-            'name' => 'name_test_updated',
+            'description' => 'description_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->put('/api/brands/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
@@ -239,6 +294,20 @@ class ApiBrandControllerTest extends TestCase
     {
         //2. When => Cuando, realizamos dicha accion
         $response = $this->delete('/api/brands/' . self::$id, [], ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful delete!')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * delete normal. @test
+     * @depends index_datatables_ok
+     */
+    public function delete2_ok()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->delete('/api/brands/' . self::$id2, [], ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful delete!')
