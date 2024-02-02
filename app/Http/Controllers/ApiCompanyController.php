@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Custom\HandleResponse;
 use App\Http\Requests\CompanyRequest;
+use App\Http\Requests\CompanyUpdateRequest;
 use App\Models\Company;
 
 class ApiCompanyController extends Controller
@@ -27,7 +28,7 @@ class ApiCompanyController extends Controller
     public function store(CompanyRequest $request)
     {
         $company = Company::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores new company v23.9.1', $company);
+        return HandleResponse::storeJson('Stores new company v24.10.02', $company);
     }
 
     /**
@@ -48,11 +49,11 @@ class ApiCompanyController extends Controller
      * @param  \App\Models\Company  $company
      * @return \Illuminate\Http\Response
      */
-    public function update(CompanyRequest $request, Company $company)
+    public function update(CompanyUpdateRequest $request, Company $company)
     {
         $msg = [];
         $company->updateModel($request->validated(), $msg);
-        return HandleResponse::updateJsonWithMsgs('Updates existing company v23.9.1', $company, $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates existing company v24.01.02', $company, $msg);
     }
 
     /**

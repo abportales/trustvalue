@@ -26,9 +26,8 @@ class CompanyRequest extends FormRequest
      */
     public function rules()
     {
-        $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
         return [
-            'name' => [$flexRule, 'string', 'max:100', Rule::unique('companies', 'name')->whereNull('deleted_at')],
+            'name' => ['required', 'string', 'max:100', Rule::unique('companies', 'name')->whereNull('deleted_at')],
             'description' => ['nullable', 'string', 'max:255'],
             'image' => ['nullable', 'file'],
         ];

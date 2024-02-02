@@ -109,15 +109,15 @@ class ApiCompanyControllerTest extends TestCase
     public function update_just_one_field_ok()
     {
         $updated_data = [
-            'name' => 'name_test_updated',
+            'description' => 'description_test_updated',
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/companies/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee('name_test_updated')    //campo nuevo
-            ->assertSee('description_test')     //campo anterior
+            ->assertSee('name_test')    //campo anterior
+            ->assertSee('description_test_updated')     //campo nuevo
             ->assertStatus(Response::HTTP_OK);
     }
 
