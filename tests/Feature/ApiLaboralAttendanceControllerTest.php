@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\LaboralAttendance;
 use Illuminate\Http\Response;
 use Tests\TestCase;
 
@@ -187,6 +188,7 @@ class ApiLaboralAttendanceControllerTest extends TestCase
         $response
             ->assertSee('Successful delete!')
             ->assertStatus(Response::HTTP_OK);
+        LaboralAttendance::onlyTrashed()->where('id', self::$id)->forceDelete();
     }
 
     /**
@@ -254,5 +256,60 @@ class ApiLaboralAttendanceControllerTest extends TestCase
         $response
             ->assertSee('Successful delete!')
             ->assertStatus(Response::HTTP_OK);
+        LaboralAttendance::onlyTrashed()->where('id', self::$id)->forceDelete();
+    }
+
+    /**
+     * store normal. @test
+     * @depends delete_ok_supervisor
+     */
+    public function store_ok_supervisor_with_date()
+    {
+        self::$data['start_work_day'] = '2024-02-21 14:22:23';
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        self::$id = $response->getOriginalContent()['data']['id'];
+        $response
+            ->assertSee('Successful store!')
+            ->assertSee('Asistencia')
+            ->assertSee('2024-02-21 14:22:23')
+            ->assertStatus(Response::HTTP_CREATED);
+    }
+
+    /**
+     * Update normal. @test
+     * @depends update_error_out_of_range_supervisor
+     */
+    public function update_ok_supervisor_with_date()
+    {
+        $updated_data = [
+            'latitude' => '-20.671828',
+            'longitude' => '128.488593',
+            'end_work_day' => '2024-02-21 16:09:02',
+        ];
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->put('/api/laboral-attendances/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful update!')
+            ->assertSee('Asistencia')
+            ->assertSee('2024-02-21 16:09:02')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
+    /**
+     * delete normal. @test
+     * @depends update_ok_supervisor
+     */
+    public function delete_ok_supervisor_with_date()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->delete('/api/laboral-attendances/' . self::$id, [], ['Authorization' => env('TOKEN_ADMIN')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Successful delete!')
+            ->assertStatus(Response::HTTP_OK);
+        LaboralAttendance::onlyTrashed()->where('id', self::$id)->forceDelete();
     }
 }

@@ -36,6 +36,8 @@ class LaboralAttendanceRequest extends FormRequest
         } else {
             $flexRule = ($this->getMethod() == 'POST') ? 'required' : 'sometimes';
             return [
+                'start_work_day' => ['sometimes', 'date_format:Y-m-d H:i:s'],
+                'end_work_day' => ['sometimes', 'date_format:Y-m-d H:i:s'],
                 'latitude' => [$flexRule, 'string', 'max:25'],
                 'longitude' => [$flexRule, 'string', 'max:25'],
             ];

@@ -28,7 +28,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function store(LaboralAttendanceRequest $request)
     {
-        $title = 'Stores a new laboral attendance v23.9.8';
+        $title = 'Stores a new laboral attendance v24.02.01';
         $data = LaboralAttendance::storeModel($request, $request->validated(), $title);
         return HandleResponse::storeJson($title, $data);
     }
@@ -53,7 +53,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function update(LaboralAttendanceRequest $request, LaboralAttendance $laboralAttendance)
     {
-        $title = 'Updates field end_work_day for the current user logged  v23.9.8';
+        $title = 'Updates field end_work_day of the register v24.02.01';
         $data = $laboralAttendance->updateModel($request->validated(), $title);
         return HandleResponse::updateJson($title, $data);
     }

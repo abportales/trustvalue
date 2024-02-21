@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Custom\Geolocation;
+use App\Custom\Time;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -87,7 +88,7 @@ class LaboralAttendance extends Model
                 $laboral_attendance->branch_office_id = Geolocation::confirmingEmployeeIsInRegion($branch_offices, $data['latitude'], $data['longitude'], $title);
             }
             $laboral_attendance->user_id = $user->id;
-            $laboral_attendance->start_work_day = now();
+            $laboral_attendance->start_work_day = Time::getTime(data_get($data, 'start_work_day'));
             $laboral_attendance->save();
             return $laboral_attendance;
         }, 3);
@@ -100,7 +101,7 @@ class LaboralAttendance extends Model
     {
         //si falla esta validación aborta con un json
         Geolocation::confirmingEmployeeIsInBranchOffice($this->branch_office, $data['latitude'], $data['longitude'], $title);
-        $this->end_work_day = now();
+        $this->end_work_day = Time::getTime(data_get($data, 'end_work_day'));
         $this->save();
         return $this;
     }

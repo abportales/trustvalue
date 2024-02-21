@@ -43,6 +43,7 @@ class EvidenceRequest extends FormRequest
                 'image_three' => ['sometimes', 'file'],
                 'audio' => ['sometimes', 'file'],
                 'video' => ['sometimes', 'file'],
+                'date' => ['sometimes', 'date_format:Y-m-d H:i:s'],
             ];
         }
     }

@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Custom\ErrorRequest;
 use App\Custom\File;
 use App\Custom\Queries;
+use App\Custom\Time;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -30,6 +31,7 @@ class Evidence extends Model
 
     protected $casts = [
         'created_at' => 'datetime:Y-m-d H:i:s',
+        'date' => 'datetime:Y-m-d H:i:s',
     ];
 
     protected const PATH = 'evidences';
@@ -88,6 +90,8 @@ class Evidence extends Model
         if (array_key_exists('video', $data)) {
             $evidence->video = File::createFile($data['video'], '', "employee_$id" . '_video', self::PATH);
         }
+        //asignamos la hora, ya sea por front o internet
+        $evidence->date = Time::getTime(data_get($data, 'date'));
         $evidence->save();
         $evidence->unSetRelations();
         return $evidence;
