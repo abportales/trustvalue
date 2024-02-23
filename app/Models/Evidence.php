@@ -50,7 +50,7 @@ class Evidence extends Model
             if (array_key_exists('user_id', $data)) {
                 $query->where('user_id', $data['user_id']);
             }
-            Queries::betweenDates($query, $data, 'created_at');
+            Queries::betweenDates($query, $data, 'evidences.created_at');
             return $query->latest('evidences.created_at')->paginate(50);
         } else {
             return Evidence::latest()->paginate(50);

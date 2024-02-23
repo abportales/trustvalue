@@ -60,6 +60,7 @@ class UserUpdatedRequest extends FormRequest
             'birthdate' => ['nullable', 'date', 'date_format:Y-m-d'],
             'profile_picture' => ['nullable', 'file'],
             'role' => ['nullable', 'string', Rule::exists('roles', 'name')],
+            'unlink_device' => ['nullable', 'boolean'],
             // 'branch_office_number' => ['nullable', 'integer', 'min:0', 'max:65535'], ***BE
         ];
     }

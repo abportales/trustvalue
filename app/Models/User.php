@@ -164,6 +164,12 @@ class User extends Authenticatable
             if (array_key_exists('profile_picture', $data)) {
                 $this->profile_picture = File::replace_file($data['profile_picture'], '', $this->fullName, self::PATH, $this->profile_picture, $msg);
             }
+            //si lo solicita el front reiniciamos el key_phone para que pueda entrar nuevamente con otro dispositivo
+            if (array_key_exists('unlink_device', $data) && data_get($data, 'unlink_device') == 1) {
+                $this->key_phone =  null;
+                $this->username_verified_at =  null;
+                $msg[] = 'the device has been unlinked';
+            }
             //si las tiene limitadas (porque esta casado con una sucursal)
             if ($this->limited_attendance) { //debe estar relacionado con la sucursal
                 $this->branch_office_number = BranchOffice::find($this->branch_office_id)->number;
