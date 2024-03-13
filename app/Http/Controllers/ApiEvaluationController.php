@@ -29,7 +29,7 @@ class ApiEvaluationController extends Controller
     public function store(EvaluationRequest $request)
     {
         $data = Evaluation::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a group of empty evaluations v23.10.14', $data);
+        return HandleResponse::storeJson('Stores a group of empty evaluations v24.03.01', $data);
     }
 
     /**

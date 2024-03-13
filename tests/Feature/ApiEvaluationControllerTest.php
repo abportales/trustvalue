@@ -2,12 +2,15 @@
 
 namespace Tests\Feature;
 
+use App\Models\Evaluation;
+use App\Models\EvaluationQuestion;
 use Illuminate\Http\Response;
 use Tests\TestCase;
 
 class ApiEvaluationControllerTest extends TestCase
 {
     protected static $id = 1;
+    protected static $questions_ids = 1;
     protected static $data = [
         'title' => 'title_test',
         'application_date' => '2023-10-18',
@@ -28,6 +31,7 @@ class ApiEvaluationControllerTest extends TestCase
             ->assertSee("El campo elaborated es obligatorio.")
             ->assertSee("El campo application date es obligatorio.")
             ->assertSee("El campo receiver user id es obligatorio.")
+            ->assertSee("El campo questions es obligatorio.")
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -36,6 +40,26 @@ class ApiEvaluationControllerTest extends TestCase
      */
     public function store_error_foreign_key_does_not_exists()
     {
+        self::$data['questions'] = [
+            [
+                'question' => 'Qué es Puig 3.1',
+                'answer_a' => 'Una región de España',
+                'answer_b' => 'Empujar en inglés',
+                'answer_c' => 'Un apellido catalán',
+                'answer_d' => 'Un juego de letras',
+                'correct_answer' => 'A',
+                'comment' => 'Es un apellido catalán, el cual nuestra empresa lleva su nombre encargado de comercializar fragancias en México'
+            ],
+            [
+                'question' => 'Qué es Puig 3.2',
+                'answer_a' => 'Una región de España',
+                'answer_b' => 'Empujar en inglés',
+                'answer_c' => 'Un apellido catalán',
+                'answer_d' => 'Un juego de letras',
+                'correct_answer' => 'B',
+                'comment' => 'Es un apellido catalán, el cual nuestra empresa lleva su nombre encargado de comercializar fragancias en México'
+            ],
+        ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/evaluations', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -58,8 +82,8 @@ class ApiEvaluationControllerTest extends TestCase
             ->assertSee('title_test')
             ->assertSee('elaborated_test')
             ->assertStatus(Response::HTTP_CREATED);
-        // dd($response->getOriginalContent());
         self::$id = $response->getOriginalContent()['data']['id'];
+        self::$questions_ids = data_get($response->getOriginalContent(), 'data.questions.*.id');
     }
 
     /**
@@ -299,5 +323,7 @@ class ApiEvaluationControllerTest extends TestCase
         $response
             ->assertSee('Successful delete!')
             ->assertStatus(Response::HTTP_OK);
+        Evaluation::onlyTrashed()->where('id', self::$id)->forceDelete();
+        EvaluationQuestion::onlyTrashed()->where('id', self::$questions_ids)->forceDelete();
     }
 }

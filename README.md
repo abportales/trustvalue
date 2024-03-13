@@ -6,12 +6,62 @@ Multi-tenancy project, back-end.
 
 ## Changes
 
+### v24.03.01
+EVALUATIONS:
+- ahora se puede enviar un arreglo de preguntas en el STORE, asi optimizamos a una sola petición por parte del front y se valida en el back que si ocurre algun tipo de error, no se guardara nada, todo debe concluir correctamente para poder ver el registro en la base de datos.
+- La forma de enviar el arreglo será: nombre del arreglo, id, campo
+- a Nivel logico:
+```
+    $data = [
+        'title' => 'title_test',
+        'application_date' => '2024-03-13',
+        'elaborated' => 'elaborated_test',
+        'receiver_user_id' => [2,3,4],
+        'questions' => [
+            'question' => 'Qué es Puig 3.1',
+            'answer_a' => 'Una región de España',
+            'answer_b' => 'Empujar en inglés',
+            'answer_c' => 'Un apellido catalán',
+            'answer_d' => 'Un juego de letras',
+            'correct_answer' => 'A',
+            'comment' => 'Es un apellido catalán, el cual nuestra empresa lleva su nombre encargado de comercializar fragancias en México'
+        ],
+        [
+            'question' => 'Qué es Puig 3.2',
+            'answer_a' => 'Una región de España',
+            'answer_b' => 'Empujar en inglés',
+            'answer_c' => 'Un apellido catalán',
+            'answer_d' => 'Un juego de letras',
+            'correct_answer' => 'B',
+            'comment' => 'Es un apellido catalán, el cual nuestra empresa lleva su nombre encargado de comercializar fragancias en México'
+        ]
+    ];
+```
+- en postman
+```
+title:Arrancando con la Aplicacion 10
+application_date:2023-10-18
+elaborated:Gerardo Nava
+receiver_user_id[]:2
+receiver_user_id[]:3
+questions[0][question]:Qué es Puig 3.1
+questions[0][answer_a]:Una región de España
+questions[0][answer_b]:Empujar en inglés
+questions[0][answer_c]:Un apellido catalán
+questions[0][answer_d]:Un juego de letras
+questions[0][correct_answer]:A
+questions[0][comment]:Es un apellido catalán, el cual nuestra empresa lleva su nombre encargado de comercializar fragancias en México
+```
+
+Se modificaron las pruebas de este modelo y se realizan pruebas automatizadas anteriores
+> 293/293 passed
+
 ### v24.02.02
 Fix:
 - cuando se mandaban los 4 parametros de la busqueda de index, se generaba un error por ambiguedad a nivel base de datos, ya fue corregido especificando la tabla.
 
 Desvincular dispositivo:
-- ahora el administrador tiene la opcion de desvincular el dispositivo del empleado, por medio de la peticion 'users.update', tiene un nuevo campo llamado: unlink_device, este puede tomar el valor de 1 para y reinicia los campos de: 'key_phone' y de 'username_verified_at' en null, asi la proxima vez que dicho empleado inicie sesion, se firmara con el nuevo dispositivo.
+- ahora el administrador tiene la opcion de desvincular el dispositivo del empleado, por medio de la peticion 'users.update', tiene un nuevo campo llamado: unlink_device, este puede tomar el valor de 1, (si se envía en 0, no habrá ningun cambio); reinicia los campos de: 'key_phone' y de 'username_verified_at' en null, asi la proxima vez que dicho empleado inicie sesion, se firmara con el nuevo dispositivo.
 
 - ya que es un campo oculto para el front, se notifica por medio de la petición, en el messages:
 ```

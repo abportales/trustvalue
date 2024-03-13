@@ -81,6 +81,9 @@ class Evaluation extends Model
 
     /**
      * Generamos una situacion donde muchas evaluaciones tendran muchos usuarios y viceversa, 
+     * v24.03.03
+     * Ahora recibe todas las preguntas pertenecientes a la evaluacion, creamos la evaluacion 
+     * y le asignamos el id a cada pregunta.
      */
     static function storeModel(array $data)
     {
@@ -91,6 +94,13 @@ class Evaluation extends Model
             $evaluation->users()->each(function ($user) use ($evaluation) {
                 broadcast(new EvaluationCreated($evaluation, $user->id));
             });
+            $questions = data_get($data,'questions');
+            $db_questions = [];
+            foreach($questions as $question){
+                $question['evaluation_id'] = $evaluation->id;
+                $db_questions[] = EvaluationQuestion::create($question);
+            }
+            $evaluation['questions'] = $db_questions;
             return $evaluation;
         }, 2);
     }

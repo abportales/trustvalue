@@ -14,7 +14,16 @@ class EvaluationQuestion extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = [];
+    protected $fillable = [
+        'evaluation_id',
+        'question',
+        'answer_a',
+        'answer_b',
+        'answer_c',
+        'answer_d',
+        'correct_answer',
+        'comment'
+    ];
 
     protected $hidden = [
         'created_at',

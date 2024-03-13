@@ -43,6 +43,14 @@ class EvaluationRequest extends FormRequest
                 'application_date' => ['required', 'date'],
                 'receiver_user_id' => ['required', 'array', 'min:1'],
                 'receiver_user_id.*' => ['required', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
+                'questions' => ['required', 'array', 'min:1'],
+                'questions.*.question' => ['required', 'string', 'max:255'],
+                'questions.*.answer_a' => ['required', 'string', 'max:255'],
+                'questions.*.answer_b' => ['required', 'string', 'max:255'],
+                'questions.*.answer_c' => ['required', 'string', 'max:255'],
+                'questions.*.answer_d' => ['required', 'string', 'max:255'],
+                'questions.*.correct_answer' => ['required', 'string', 'max:1'],
+                'questions.*.comment' => ['required', 'string', 'max:255'],
             ];
         }
         if ($this->getMethod() == 'PUT') { //update
