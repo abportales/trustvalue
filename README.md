@@ -6,6 +6,17 @@ Multi-tenancy project, back-end.
 
 ## Changes
 
+### v24.03.02
+LABORAL ATTENDANCES:
+- Ahora se podra almancenar el numero de piezas que vendió el empleado justo despues de confirmar que desea cerrar la sesión, por esto se enviara en la peticion 'laboral_attendances.update' en el campo 'sold_pieces' solo recibe numero enteros.
+- Ahora solamente se puede tener una sesión activa desde el backend, si no ha cerrado sesión no podra iniciar una nueva.
+
+hay cambios a nivel base de datos, usar:
+> php artisan migrate
+
+Se modificaron las pruebas de este modelo y se realizan pruebas automatizadas anteriores
+> 294/294 passed
+
 ### v24.03.01
 EVALUATIONS:
 - ahora se puede enviar un arreglo de preguntas en el STORE, asi optimizamos a una sola petición por parte del front y se valida en el back que si ocurre algun tipo de error, no se guardara nada, todo debe concluir correctamente para poder ver el registro en la base de datos.

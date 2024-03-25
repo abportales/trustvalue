@@ -40,6 +40,7 @@ class LaboralAttendanceRequest extends FormRequest
                 'end_work_day' => ['sometimes', 'date_format:Y-m-d H:i:s'],
                 'latitude' => [$flexRule, 'string', 'max:25'],
                 'longitude' => [$flexRule, 'string', 'max:25'],
+                'sold_pieces' => ['nullable', 'integer', 'min:0'],
             ];
         }
     }

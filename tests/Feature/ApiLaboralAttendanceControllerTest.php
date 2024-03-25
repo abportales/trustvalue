@@ -71,6 +71,20 @@ class ApiLaboralAttendanceControllerTest extends TestCase
             ->assertStatus(Response::HTTP_CREATED);
     }
 
+        /**
+     * store normal. @test
+     * @depends store_error_out_of_range_employee
+     */
+    public function store_error_duplicate_attendance_employee()
+    {
+        //2. When => Cuando, realizamos dicha accion
+        $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_EMP')]);
+        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+        $response
+            ->assertSee('Ya tienes una sesi')
+            ->assertStatus(Response::HTTP_OK);
+    }
+
     /**
      * Show normal. @test
      * @depends store_ok_employee
@@ -126,6 +140,7 @@ class ApiLaboralAttendanceControllerTest extends TestCase
         $updated_data = [
             'latitude' => '-20.671828',
             'longitude' => '128.488593',
+            'sold_pieces' => 14,
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->put('/api/laboral-attendances/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_EMP')]);
@@ -133,6 +148,7 @@ class ApiLaboralAttendanceControllerTest extends TestCase
         $response
             ->assertSee('Successful update!')
             ->assertSee('Asistencia')
+            ->assertSee(14)
             ->assertStatus(Response::HTTP_OK);
     }
 

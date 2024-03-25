@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Custom\ErrorRequest;
 use App\Custom\Geolocation;
 use App\Custom\Time;
 use Carbon\Carbon;
@@ -28,7 +29,8 @@ class LaboralAttendance extends Model
         'user_id',
         'start_work_day',
         'end_work_day',
-        'branch_office_id'
+        'branch_office_id',
+        'sold_pieces'
     ];
 
     protected $casts = [
@@ -71,6 +73,7 @@ class LaboralAttendance extends Model
         return DB::transaction(function () use ($request, $data, $title) {
             $laboral_attendance = new LaboralAttendance($data);
             $user = $request->user();
+            self::uniqueAttendance($user->id);
             if ($user->limited_attendance) { //empleado que solo puede registrar una asistencia al día.
                 //si falla esta validacion aborta con un json
                 Geolocation::confirmingEmployeeIsInBranchOffice($user->branch_office, $data['latitude'], $data['longitude'], $title);
@@ -102,6 +105,7 @@ class LaboralAttendance extends Model
         //si falla esta validación aborta con un json
         Geolocation::confirmingEmployeeIsInBranchOffice($this->branch_office, $data['latitude'], $data['longitude'], $title);
         $this->end_work_day = Time::getTime(data_get($data, 'end_work_day'));
+        $this->sold_pieces = data_get($data, 'sold_pieces');
         $this->save();
         return $this;
     }
@@ -137,6 +141,19 @@ class LaboralAttendance extends Model
                 ->pluck('laboral_attendances.id')
         );
         return $laboral_attendances_ids_trought_user_id->collapse()->toArray();
+    }
+
+    /**
+     * verificamos que no quiera hacer otro inicio de sesión sin haber cerrado el actual.
+     */
+    private static function uniqueAttendance(int $id): void
+    {
+        $attendances = LaboralAttendance::where('user_id', $id)
+            ->whereNull('end_work_day')
+            ->get();
+        if (count($attendances) > 0) {
+            ErrorRequest::genericErrors(['Ya tienes una sesión activa.'], 'laboral_attendances.store');
+        }
     }
 
     /************************************************************** Atributos */

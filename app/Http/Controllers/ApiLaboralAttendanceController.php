@@ -53,7 +53,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function update(LaboralAttendanceRequest $request, LaboralAttendance $laboralAttendance)
     {
-        $title = 'Updates field end_work_day of the register v24.02.01';
+        $title = 'Updates field end_work_day of the register v24.03.02';
         $data = $laboralAttendance->updateModel($request->validated(), $title);
         return HandleResponse::updateJson($title, $data);
     }
