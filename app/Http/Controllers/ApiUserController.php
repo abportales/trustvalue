@@ -6,6 +6,7 @@ use App\Custom\HandleResponse;
 use App\Http\Requests\UserRequest;
 use App\Http\Requests\UserUpdatedRequest;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
 
 class ApiUserController extends Controller
 {
@@ -53,8 +54,10 @@ class ApiUserController extends Controller
     public function update(UserUpdatedRequest $request, User $user)
     {
         $msg = [];
-        $response = $user->updateModel($request->validated(), $msg);
-        return HandleResponse::updateJsonWithMsgs('Updates an existing user v23.11.03', $response, $msg);
+        $dataLog = json_encode($request->validated());
+        env('APP_ENV') == 'local' ? logger("Entering to controller with data: $dataLog") : '';
+        $user->updateModel($request->validated(), $msg);
+        return HandleResponse::updateJsonWithMsgs('Updates an existing user v24.04.02', $user, $msg);
     }
 
     /**

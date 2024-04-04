@@ -30,11 +30,27 @@ class User extends Authenticatable
      *
      * @var array<int, string>
      */
-    protected $guarded = [
-        'key_phone',
-        'remember_token',
-        'username_verified_at',
-        'profile_picture'
+    protected $fillable = [
+        'name',
+        'surnames',
+        'username',
+        'password',
+        'employee_type_id',
+        'employee_status_id ',
+        'cell_phone_number',
+        'birthdate',
+        'start_date',
+        'branch_office_id',
+        'branch_office_number',
+        'segment',
+        'limited_attendance',
+        'region_id',
+        'brand_id',
+        // GUARDED
+        // 'key_phone',
+        // 'profile_picture',
+        // 'username_verified_at',
+        // 'remember_token'
     ];
 
     /**
@@ -61,7 +77,13 @@ class User extends Authenticatable
         'username_verified_at' => 'datetime:Y-m-d H:i:s',
         'birthdate' => 'datetime:Y-m-d',
         'start_date' => 'datetime:Y-m-d',
-        'limited_attendance' => 'boolean'
+        'limited_attendance' => 'boolean',
+        'employee_type_id' => 'integer',
+        'employee_status_id ' => 'integer',
+        'branch_office_id' => 'integer',
+        'branch_office_number' => 'integer',
+        'region_id' => 'integer',
+        'brand_id' => 'integer',
     ];
 
     protected $with = [
@@ -156,10 +178,17 @@ class User extends Authenticatable
      * Actualiza el registro en la base de datos
      * hay que tener en cuanta que debemos actualizar el numero de la sucursal o la region segun sea el caso
      * por la varible de limited_attendance
+     * 
+     * logs temporales:
+     * $dataLog = json_encode($this);
+     * env('APP_ENV') == 'local' ? logger("In userModel...: $dataLog") : '';
+     * (BORRAR CUANDO TERMINEN PRUEBAS POR PARTE DEL FRONT)
      */
     public function updateModel(array $data, array &$msg)
     {
-        return DB::transaction(function () use ($data, &$msg) {
+        DB::transaction(function () use ($data, &$msg) {
+            $dataLog = json_encode($this);
+            env('APP_ENV') == 'local' ? logger("In userModel before fill data: $dataLog") : '';
             $this->fill($data);
             if (array_key_exists('profile_picture', $data)) {
                 $this->profile_picture = File::replace_file($data['profile_picture'], '', $this->fullName, self::PATH, $this->profile_picture, $msg);
@@ -171,21 +200,27 @@ class User extends Authenticatable
                 $msg[] = 'the device has been unlinked';
             }
             //si las tiene limitadas (porque esta casado con una sucursal)
-            if ($this->limited_attendance) { //debe estar relacionado con la sucursal
-                $this->branch_office_number = BranchOffice::find($this->branch_office_id)->number;
-                $this->region_id = null;
-                $this->brand_id = null;
-            } else { //cuando limited_attendance = 0
-                array_key_exists('brand_id', $data) ? $this->region_id = null : $this->brand_id = null;
-                $this->branch_office_id = null;
-                $this->branch_office_number = null;
+            if ($this->isDirty('limited_attedance')) {
+                if ($this->limited_attendance) { //debe estar relacionado con la sucursal
+                    $this->branch_office_number = BranchOffice::find($this->branch_office_id)->number;
+                    $this->region_id = null;
+                    $this->brand_id = null;
+                } else { //cuando limited_attendance = 0
+                    array_key_exists('brand_id', $data) ? $this->region_id = null : $this->brand_id = null;
+                    $this->branch_office_id = null;
+                    $this->branch_office_number = null;
+                }
             }
             //esta instruccion elimina los roles anteriores y activa solamente los del array
             array_key_exists('role', $data) ? $this->syncRoles($data['role']) : '';
+            $dataLog = json_encode($this);
+            env('APP_ENV') == 'local' ? logger("In userModel after fill data: $dataLog") : '';
             $this->save();
+            $dataLog = json_encode($this);
+            env('APP_ENV') == 'local' ? logger("In userModel after save data in DB: $dataLog") : '';
             //quitamos las relaciones ya que al actualizarlas no coinciden
             $this->unsetRelations();
-            return $this;
+            $this->refresh();
         });
     }
 

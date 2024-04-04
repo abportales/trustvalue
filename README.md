@@ -6,6 +6,13 @@ Multi-tenancy project, back-end.
 
 ## Changes
 
+### v24.04.02
+USERS
+- update: ahora se tiene activo cuando el ambiente es 'local' en el .env imprimir logs en el archivo:
+> storage\logs\laravel.log
+
+esto con la finalidad de rastrar un error al hacer update en el crud de users.
+
 ### v24.04.01
 LABORAL ATTENDANCES:
 - Ahora la asistencia quedara bloqueada por día, si tiene una sesión activa de otro dia abierta no influira en la sesión del día actual, ya que ahora la consulta se filtra por dia.
