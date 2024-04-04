@@ -73,7 +73,8 @@ class LaboralAttendance extends Model
         return DB::transaction(function () use ($request, $data, $title) {
             $laboral_attendance = new LaboralAttendance($data);
             $user = $request->user();
-            self::uniqueAttendance($user->id);
+            $start_work_day = Time::getTime(data_get($data, 'start_work_day'));
+            self::uniqueAttendance($user->id, $start_work_day);
             if ($user->limited_attendance) { //empleado que solo puede registrar una asistencia al día.
                 //si falla esta validacion aborta con un json
                 Geolocation::confirmingEmployeeIsInBranchOffice($user->branch_office, $data['latitude'], $data['longitude'], $title);
@@ -91,7 +92,7 @@ class LaboralAttendance extends Model
                 $laboral_attendance->branch_office_id = Geolocation::confirmingEmployeeIsInRegion($branch_offices, $data['latitude'], $data['longitude'], $title);
             }
             $laboral_attendance->user_id = $user->id;
-            $laboral_attendance->start_work_day = Time::getTime(data_get($data, 'start_work_day'));
+            $laboral_attendance->start_work_day = $start_work_day;
             $laboral_attendance->save();
             return $laboral_attendance;
         }, 3);
@@ -146,10 +147,12 @@ class LaboralAttendance extends Model
     /**
      * verificamos que no quiera hacer otro inicio de sesión sin haber cerrado el actual.
      */
-    private static function uniqueAttendance(int $id): void
+    private static function uniqueAttendance(int $id, $start_work_day): void
     {
+        $getCurrentDate = $start_work_day->format('Y-m-d');
         $attendances = LaboralAttendance::where('user_id', $id)
             ->whereNull('end_work_day')
+            ->whereDate('start_work_day', $getCurrentDate)
             ->get();
         if (count($attendances) > 0) {
             ErrorRequest::genericErrors(['Ya tienes una sesión activa.'], 'laboral_attendances.store');

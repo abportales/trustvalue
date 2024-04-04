@@ -6,6 +6,10 @@ Multi-tenancy project, back-end.
 
 ## Changes
 
+### v24.04.01
+LABORAL ATTENDANCES:
+- Ahora la asistencia quedara bloqueada por día, si tiene una sesión activa de otro dia abierta no influira en la sesión del día actual, ya que ahora la consulta se filtra por dia.
+
 ### v24.03.02
 LABORAL ATTENDANCES:
 - Ahora se podra almancenar el numero de piezas que vendió el empleado justo despues de confirmar que desea cerrar la sesión, por esto se enviara en la peticion 'laboral_attendances.update' en el campo 'sold_pieces' solo recibe numero enteros.

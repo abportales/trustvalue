@@ -28,7 +28,7 @@ class ApiLaboralAttendanceController extends Controller
      */
     public function store(LaboralAttendanceRequest $request)
     {
-        $title = 'Stores a new laboral attendance v24.02.01';
+        $title = 'Stores a new laboral attendance v24.04.01';
         $data = LaboralAttendance::storeModel($request, $request->validated(), $title);
         return HandleResponse::storeJson($title, $data);
     }
