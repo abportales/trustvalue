@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\BranchOffice;
 use App\Models\LaboralAttendance;
 use Illuminate\Http\Response;
 use Tests\TestCase;
@@ -13,6 +14,7 @@ class ApiLaboralAttendanceControllerTest extends TestCase
         'latitude' => '-20.671827',
         'longitude' => '129.488593',
     ];
+    protected static $branch_office = null;
 
     /**
      * store error. @test
@@ -60,7 +62,11 @@ class ApiLaboralAttendanceControllerTest extends TestCase
      */
     public function store_ok_employee()
     {
-        self::$data['longitude'] = '128.488593';
+        self::$branch_office = BranchOffice::find(1);
+        self::$data = [
+            'latitude' => self::$branch_office->latitude,
+            'longitude' => self::$branch_office->longitude,
+        ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -71,19 +77,23 @@ class ApiLaboralAttendanceControllerTest extends TestCase
             ->assertStatus(Response::HTTP_CREATED);
     }
 
-        /**
+    /**
      * store normal. @test
      * @depends store_error_out_of_range_employee
+     * 
+     **** se elimino ya que no permitía reportar asistencia al dia siguiente porque habia dejado una o varias sesiones abiertas
+     * esto era un requisito del cliente, pero en futuras entregas solicito quitarlo
+     * esto a su vez, anula una de las pruebas automatizadas (store_error_duplicate_attendance_employee)
      */
-    public function store_error_duplicate_attendance_employee()
-    {
-        //2. When => Cuando, realizamos dicha accion
-        $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_EMP')]);
-        //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
-        $response
-            ->assertSee('Ya tienes una sesi')
-            ->assertStatus(Response::HTTP_OK);
-    }
+    // public function store_error_duplicate_attendance_employee()
+    // {
+    //     //2. When => Cuando, realizamos dicha accion
+    //     $response = $this->post('/api/laboral-attendances', self::$data, ['Authorization' => env('TOKEN_EMP')]);
+    //     //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
+    //     $response
+    //         ->assertSee('Ya tienes una sesi')
+    //         ->assertStatus(Response::HTTP_OK);
+    // }
 
     /**
      * Show normal. @test
@@ -138,8 +148,8 @@ class ApiLaboralAttendanceControllerTest extends TestCase
     public function update_ok()
     {
         $updated_data = [
-            'latitude' => '-20.671828',
-            'longitude' => '128.488593',
+            'latitude' => self::$branch_office->latitude,
+            'longitude' => self::$branch_office->longitude,
             'sold_pieces' => 14,
         ];
         //2. When => Cuando, realizamos dicha accion
@@ -171,8 +181,15 @@ class ApiLaboralAttendanceControllerTest extends TestCase
      */
     public function index_datatables_ok()
     {
+        $startDate = now()->startOfMonth()->toDateString(); // ej. "2025-06-01"
+        $endDate = now()->endOfMonth()->toDateString();     // ej. "2025-06-30"
+
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/laboral-attendances?user_id=2&start_date=2023-01-01&end_date=2023-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get(
+            "/api/laboral-attendances?user_id=2&start_date={$startDate}&end_date={$endDate}",
+            ['Authorization' => env('TOKEN_ADMIN')]
+        );
+
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('operador')
@@ -248,8 +265,8 @@ class ApiLaboralAttendanceControllerTest extends TestCase
     public function update_ok_supervisor()
     {
         $updated_data = [
-            'latitude' => '-20.671828',
-            'longitude' => '128.488593',
+            'latitude' => self::$branch_office->latitude,
+            'longitude' => self::$branch_office->longitude,
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->put('/api/laboral-attendances/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
@@ -300,8 +317,8 @@ class ApiLaboralAttendanceControllerTest extends TestCase
     public function update_ok_supervisor_with_date()
     {
         $updated_data = [
-            'latitude' => '-20.671828',
-            'longitude' => '128.488593',
+            'latitude' => self::$branch_office->latitude,
+            'longitude' => self::$branch_office->longitude,
             'end_work_day' => '2024-02-21 16:09:02',
         ];
         //2. When => Cuando, realizamos dicha accion

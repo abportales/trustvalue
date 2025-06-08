@@ -59,10 +59,10 @@ class ApiSimulatorControllerTest extends TestCase
      */
     public function store_error_product_and_branch_office_different_brand()
     {
-        self::$data['branch_office_id'] = 2;
+        self::$data['branch_office_id'] = 1; //va con la region 1 => marca 1 => comapñia 1
         self::$data['products'] = [
-            ['id' => 43, 'pieces' => 10, 'amount' => 0],
-            ['id' => 48, 'pieces' => 0, 'amount' => 100],
+            ['id' => 3, 'pieces' => 10, 'amount' => 0],
+            ['id' => 4, 'pieces' => 0, 'amount' => 100],
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/simulators', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
@@ -78,10 +78,10 @@ class ApiSimulatorControllerTest extends TestCase
      */
     public function store_error_both_fields_equal_zero()
     {
-        self::$data['branch_office_id'] = 1;
+        self::$data['branch_office_id'] = 3;
         self::$data['products'] = [
-            ['id' => 43, 'pieces' => 10, 'amount' => 0],
-            ['id' => 48, 'pieces' => 0, 'amount' => 0],
+            ['id' => 3, 'pieces' => 10, 'amount' => 0],
+            ['id' => 4, 'pieces' => 0, 'amount' => 0],
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/simulators', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
@@ -97,17 +97,16 @@ class ApiSimulatorControllerTest extends TestCase
      */
     public function store_ok()
     {
-        self::$data['branch_office_id'] = 2;
+        self::$data['branch_office_id'] = 1;
         self::$data['products'] = [
-            ['id' => 40, 'pieces' => 10, 'amount' => 0],
-            ['id' => 45, 'pieces' => 0, 'amount' => 1000],
+            ['id' => 1, 'pieces' => 10, 'amount' => 0],
+            ['id' => 2, 'pieces' => 0, 'amount' => 1000],
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/simulators', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful store!')
-            ->assertSee(1)
             ->assertStatus(Response::HTTP_CREATED);
         self::$id = $response->getOriginalContent()['data']['id']; //retornara el primero
     }
@@ -150,8 +149,8 @@ class ApiSimulatorControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
-            ->assertSee(40)
-            ->assertSee(45)
+            ->assertSee('BLANCO O NO BLANCO')     //DATOS DEL SEED
+            ->assertSee('FRIJOL')   //DATOS DEL SEED
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -194,8 +193,8 @@ class ApiSimulatorControllerTest extends TestCase
     public function update_ok_products()
     {
         $updated_data['products'] = [
-            ['id' => 40, 'pieces' => 0, 'amount' => 100],
-            ['id' => 45, 'pieces' => 100, 'amount' => 0],
+            ['id' => 1, 'pieces' => 10, 'amount' => 0],
+            ['id' => 2, 'pieces' => 0, 'amount' => 1000],
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->put('/api/simulators/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);

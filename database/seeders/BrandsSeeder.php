@@ -21,3 +21,4 @@ class BrandsSeeder extends Seeder
         Brand::factory()->count(5)->create();
     }
 }
+

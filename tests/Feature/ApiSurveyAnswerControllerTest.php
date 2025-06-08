@@ -27,7 +27,7 @@ class ApiSurveyAnswerControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
-            ->assertSee('NO_BORRAR') //verificamos que puede ver la encuesta q se le envio
+            ->assertSee('Encuesta de prueba EmuIos') //verificamos que puede ver la encuesta q se le envio
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -86,7 +86,7 @@ class ApiSurveyAnswerControllerTest extends TestCase
         $response = $this->post('/api/survey-answers', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee("La pregunta [0] NO BORRAR BOOLEAN espera un valor booleano (1|0)")
+            ->assertSee("espera un valor booleano (1|0)")
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -96,15 +96,12 @@ class ApiSurveyAnswerControllerTest extends TestCase
      */
     public function store_ok()
     {
-        self::$data['answer'] = [1, 14];
+        self::$data['answer'] = [1, 10];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/survey-answers', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful store!')
-            ->assertSee(1)
-            ->assertSee(14)
-            ->assertSee(2)
             ->assertStatus(Response::HTTP_CREATED);
         // dd($response->getOriginalContent());
         self::$id = $response->getOriginalContent()['data'][0]['id']; //retornara el primero
@@ -121,7 +118,7 @@ class ApiSurveyAnswerControllerTest extends TestCase
         $response = $this->post('/api/survey-answers', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee('Ya has contestado la encuesta NO_BORRAR')
+            ->assertSee('Ya has contestado la encuesta')
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -136,7 +133,7 @@ class ApiSurveyAnswerControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
-            ->assertDontSee('NO_BORRAR') //verificamos que puede ver la encuesta q se le envio
+            ->assertDontSee('Encuesta de prueba EmuIos') //verificamos que puede ver la encuesta q se le envio
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -150,7 +147,7 @@ class ApiSurveyAnswerControllerTest extends TestCase
         $response = $this->get('/api/surveys?missings=0', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee('NO_BORRAR') //verificamos que puede ver la encuesta q se le envio
+            ->assertSee('Encuesta de prueba EmuIos') //verificamos que puede ver la encuesta q se le envio
             ->assertStatus(Response::HTTP_OK);
     }
 

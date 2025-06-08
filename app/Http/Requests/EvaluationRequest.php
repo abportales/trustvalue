@@ -26,6 +26,7 @@ class EvaluationRequest extends FormRequest
      */
     public function rules()
     {
+        /** @var App\Models\Evaluation $this */
         if ($this->getMethod() == 'GET') { //index
             return [
                 'user_id' => ['sometimes', 'integer', Rule::exists('users', 'id')->whereNull('deleted_at')],
@@ -68,6 +69,7 @@ class EvaluationRequest extends FormRequest
      */
     public function failedValidation(Validator $validator)
     {
+        /** @var \Illuminate\Http\Request $this */
         ErrorRequest::getErrors($validator->errors(), $this->route()?->getName());
     }
 }

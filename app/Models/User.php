@@ -248,7 +248,7 @@ class User extends Authenticatable
     {
         return Attribute::make(
             // get: fn ($value) => $value, ?? no afecta si va o no
-            set: fn ($value) => Hash::make($value),
+            set: fn($value) => Hash::make($value),
         );
     }
 
@@ -259,7 +259,7 @@ class User extends Authenticatable
     protected function isAdmin(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => $this->getRoleNames()[0] == 'administrador' ?? false,
+            get: fn($value) => $this->getRoleNames()[0] == 'administrador' ?? false,
         );
     }
 
@@ -270,7 +270,7 @@ class User extends Authenticatable
     protected function fullName(): Attribute
     {
         return Attribute::make(
-            get: fn ($value) => "{$this->name} {$this->surnames}",
+            get: fn($value) => "{$this->name} {$this->surnames}",
         );
     }
 
@@ -299,6 +299,7 @@ class User extends Authenticatable
             return LaboralAttendance::where('user_id', $this->id)->latest()->first()->branch_office_id;
         } catch (Exception $e) {
             ErrorRequest::genericErrors(['Debes tener al menos una asistencia para localizar la sucursal a la que perteneces.'], 'simulators.index');
+            return 0; //no llega a esta validacion ya que genericErrors termina la ejecucion
         }
     }
 
@@ -309,6 +310,9 @@ class User extends Authenticatable
      **/
     function getRemainingDaysForVacations(int $laboral_absences_id_to_ignore)
     {
+        if (is_null($this->start_date)) {
+            ErrorRequest::genericErrors(["No es posible proseguir, tu fecha de inicio de trabajo no existe, contacta al administrador."], 'Users.getRemainingDaysForVacations');
+        }
         $granted_days = LawHoliday::getGrantedDays($this->start_date);
         $spended_days = 0; //numero de dias concedidos de vacaciones al empleado
 

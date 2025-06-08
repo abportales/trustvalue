@@ -17,9 +17,19 @@ class RegionFactory extends Factory
      */
     public function definition()
     {
+        static $brands = null;
+        static $index = 0;
+
+        if ($brands === null) {
+            $brands = Brand::pluck('id')->sort()->values(); // ordenados por ID ascendente
+        }
+
+        $brand_id = $brands[$index];
+        $index++;
+
         return [
             'name' => $this->faker->state(),
-            'brand_id' => Brand::all()->random(1)->first()->id,
+            'brand_id' => $brand_id,
             'description' => $this->faker->catchPhrase(),
         ];
     }

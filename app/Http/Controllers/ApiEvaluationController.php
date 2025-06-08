@@ -10,12 +10,12 @@ class ApiEvaluationController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
      * @return \Illuminate\Http\Response
      */
     public function index(EvaluationRequest $request)
     {
         $title = empty($request->validated()) ? 'Get all evaluations v23.10.17' : 'Get all evaluations by filters v23.10.16';
+        /** @var \Illuminate\Http\Request $request */
         $data = Evaluation::indexModel($request->validated(), $request->user());
         return HandleResponse::indexJson($title, $data);
     }
@@ -29,7 +29,7 @@ class ApiEvaluationController extends Controller
     public function store(EvaluationRequest $request)
     {
         $data = Evaluation::storeModel($request->validated());
-        return HandleResponse::storeJson('Stores a group of empty evaluations v24.03.01', $data);
+        return HandleResponse::storeJson('Stores a group of empty evaluations v25.05.01', $data);
     }
 
     /**
@@ -65,6 +65,6 @@ class ApiEvaluationController extends Controller
     public function destroy(Evaluation $evaluation)
     {
         $evaluation->deleteModel();
-        return HandleResponse::deleteJson('Deletes a specific evaluation with its questions v23.10.15', $evaluation->id);
+        return HandleResponse::deleteJson('Deletes a specific evaluation with its questions v25.05.01', $evaluation->id);
     }
 }

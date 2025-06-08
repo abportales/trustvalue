@@ -7,7 +7,6 @@ use App\Events\EvaluationCreated;
 use App\Events\EvaluationDeleted;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -88,15 +87,19 @@ class Evaluation extends Model
     static function storeModel(array $data)
     {
         return DB::transaction(function () use ($data) {
+            $receiverUserIds = $data['receiver_user_id'];
+            unset($data['receiver_user_id']);
+            $questions = data_get($data, 'questions');
+            unset($data['questions']);
             $evaluation = Evaluation::create($data);
-            $evaluation->users()->attach($data['receiver_user_id']);
-            //emitimos la notificacion para cada empleado
+            $evaluation->users()->attach($receiverUserIds);
             $evaluation->users()->each(function ($user) use ($evaluation) {
-                broadcast(new EvaluationCreated($evaluation, $user->id));
+                if (config('constants.broadcast.active')) { //evitar fallos en la emision de notificaciones
+                    broadcast(new EvaluationCreated($evaluation, $user->id));
+                }
             });
-            $questions = data_get($data,'questions');
             $db_questions = [];
-            foreach($questions as $question){
+            foreach ($questions as $question) {
                 $question['evaluation_id'] = $evaluation->id;
                 $db_questions[] = EvaluationQuestion::create($question);
             }
@@ -104,6 +107,7 @@ class Evaluation extends Model
             return $evaluation;
         }, 2);
     }
+
 
     /**
      * elimina todo lo relacionado con la evaluacion.
@@ -115,7 +119,9 @@ class Evaluation extends Model
         });
         $this->evaluation_questions()->delete();
         $this->users()->each(function ($user) {
-            broadcast(new EvaluationDeleted($this, $user->id));
+            if (config('constants.broadcast.active')) { //evitar fallos en la emision de notificaciones
+                broadcast(new EvaluationDeleted($this, $user->id));
+            }
         });
         $this->users()->detach();
         $this->delete();

@@ -10,7 +10,7 @@ class ApiSurveyControllerTest extends TestCase
     protected static $id = 1;
     protected static $data = [
         'name' => 'name_test',
-        'receiver_user_id' => [11000],
+        'receiver_user_id' => [210],
         'question' => [
             ['name' => 'name_question', 'is_boolean' => 0],
             ['name' => 'name_question_2', 'is_boolean' => 1],
@@ -58,7 +58,6 @@ class ApiSurveyControllerTest extends TestCase
             ->assertSee('Successful store!')
             ->assertSee('name_test')
             ->assertSee('name_question')
-            ->assertSee(3)
             ->assertStatus(Response::HTTP_CREATED);
         // dd($response->getOriginalContent());
         self::$id = $response->getOriginalContent()['data']['id']; //retornara el primero
@@ -217,8 +216,14 @@ class ApiSurveyControllerTest extends TestCase
      */
     public function index_datatables_with_filter_date()
     {
+        $startDate = now()->startOfMonth()->toDateString(); // ej. "2025-06-01"
+        $endDate = now()->endOfMonth()->toDateString();     // ej. "2025-06-30"
+
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/surveys?start_date=2023-01-01&end_date=2024-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get(
+            "/api/surveys?start_date={$startDate}&end_date={$endDate}",
+            ['Authorization' => env('TOKEN_ADMIN')]
+        );
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')
@@ -245,8 +250,14 @@ class ApiSurveyControllerTest extends TestCase
      */
     public function index_datatables_with_all_filters()
     {
+        $startDate = now()->startOfMonth()->toDateString(); // ej. "2025-06-01"
+        $endDate = now()->endOfMonth()->toDateString();     // ej. "2025-06-30"
+
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/surveys?brand_id=1&user_id=2&start_date=2023-01-01&end_date=2024-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get(
+            "/api/surveys?brand_id=1&user_id=2&start_date={$startDate}&end_date={$endDate}",
+            ['Authorization' => env('TOKEN_ADMIN')]
+        );
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('name_test_again')

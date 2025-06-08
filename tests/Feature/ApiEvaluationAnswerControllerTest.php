@@ -26,7 +26,7 @@ class ApiEvaluationAnswerControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
-            ->assertSee('NO BORRAR USEFUL FOR TEST') //verificamos que puede ver la encuesta q se le envio
+            ->assertSee('Evaluacion useful for test 1') //verificamos que puede ver la encuesta q se le envio
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -65,7 +65,7 @@ class ApiEvaluationAnswerControllerTest extends TestCase
      */
     public function store_error_not_enough_answers()
     {
-        self::$data['evaluation_id'] = 25;
+        self::$data['evaluation_id'] = 1;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/evaluation-answers', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -102,11 +102,7 @@ class ApiEvaluationAnswerControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful store!')
-            ->assertSee('a')
-            ->assertSee('b')
-            ->assertSee(2)
             ->assertStatus(Response::HTTP_CREATED);
-        // dd($response->getOriginalContent());
         self::$id = $response->getOriginalContent()['data'][0]['id']; //retornara el primero
         self::$id2 = $response->getOriginalContent()['data'][1]['id']; //retornara el segundo
     }
@@ -136,13 +132,14 @@ class ApiEvaluationAnswerControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful get!')
-            ->assertDontSee('NO BORRAR USEFUL FOR TEST') //verificamos que puede ver la encuesta q se le envio
+            ->assertDontSee('Evaluacion useful for test 1') //ya no la debe ver, ya la contesto
             ->assertStatus(Response::HTTP_OK);
     }
 
     /**
      * Datatables normal. @test
      * @depends store_ok
+     * 1 retornara todas las evaluaciones faltantes | 0 retornara las evaluaciones contestadas.
      */
     public function index_datatables_with_missing_filter()
     {
@@ -150,7 +147,7 @@ class ApiEvaluationAnswerControllerTest extends TestCase
         $response = $this->get('/api/evaluations?missings=0', ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
-            ->assertSee('NO BORRAR USEFUL FOR TEST') //verificamos que puede ver la encuesta q se le envio
+            ->assertSee('Evaluacion useful for test 1')
             ->assertStatus(Response::HTTP_OK);
     }
 

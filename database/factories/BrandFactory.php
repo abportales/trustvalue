@@ -17,9 +17,31 @@ class BrandFactory extends Factory
      */
     public function definition()
     {
+        /**
+         * Se hace que la marca 1 este ligada a la compñia 1 para facilitar las pruebas
+         */
+        static $names = [
+            'Apple',
+            'Microsoft',
+            'CocaCola',
+            'IBM',
+            'Google',
+            'McDonalds'
+        ];
+
+        static $companyIds = null;
+        static $index = 0;
+
+        if ($companyIds === null) {
+            $companyIds = Company::pluck('id')->sort()->values(); // ordenados por ID ascendente
+        }
+
+        $companyId = $companyIds[$index];
+        $index++;
+
         return [
-            'name' => $this->faker->citySuffix(),
-            'company_id' => Company::all()->random(1)->first()->id,
+            'name' => $names[$this->faker->unique()->numberBetween(0, count($names) - 1)],
+            'company_id' => $companyId,
             'description' => $this->faker->realText(50),
             'color' => $this->faker->hexColor(),
         ];

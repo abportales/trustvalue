@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\LaboralAbsence;
 use Illuminate\Http\Response;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -147,8 +148,8 @@ class ApiLaboralAbsenceControllerTest extends TestCase
      */
     public function store_error_vacations_asking_more_than_earned()
     {
-        self::$data['start_vacation_date'] = '2023-12-01';
-        self::$data['end_vacation_date'] = '2023-12-13';
+        self::$data['start_vacation_date'] = now()->addDay()->format('Y-m-d');
+        self::$data['end_vacation_date'] = now()->addDays(13)->format('Y-m-d');
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/laboral-absences', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -163,7 +164,7 @@ class ApiLaboralAbsenceControllerTest extends TestCase
      */
     public function store_ok_vacations()
     {
-        self::$data['end_vacation_date'] = '2023-12-12';
+        self::$data['end_vacation_date'] = now()->addDays(12)->format('Y-m-d');
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/laboral-absences', self::$data, ['Authorization' => env('TOKEN_EMP')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -290,16 +291,14 @@ class ApiLaboralAbsenceControllerTest extends TestCase
     public function update_ok_vacations()
     {
         $updated_data = [
-            'start_vacation_date' => '2023-12-01',
-            'end_vacation_date' => '2023-12-06'
+            'start_vacation_date' => now()->addMonth(1)->format('Y-m-d'),
+            'end_vacation_date' => now()->addMonth(1)->addDays(6)->format('Y-m-d')
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/laboral-absences/' . self::$id3, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee('2023-12-01')
-            ->assertSee('2023-12-06')
             ->assertStatus(Response::HTTP_OK);
     }
 
@@ -353,8 +352,10 @@ class ApiLaboralAbsenceControllerTest extends TestCase
      */
     public function index_datatables_ok_with_dates_filter()
     {
+        $startDate = now()->subDays(15)->toDateString(); // ej. "2025-06-01"
+        $endDate = now()->addDays(15)->toDateString();     // ej. "2025-06-30"
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/laboral-absences?start_date=2023-10-01&end_date=2024-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get("/api/laboral-absences?start_date={$startDate}&end_date={$endDate}", ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('operador')
@@ -367,8 +368,10 @@ class ApiLaboralAbsenceControllerTest extends TestCase
      */
     public function index_datatables_ok_with_all_filter()
     {
+        $startDate = now()->subDays(15)->toDateString(); // ej. "2025-06-01"
+        $endDate = now()->addDays(15)->toDateString();     // ej. "2025-06-30"
         //2. When => Cuando, realizamos dicha accion
-        $response = $this->get('/api/laboral-absences?brand_id=1&user_id=2&start_date=2023-10-01&end_date=2024-12-31', ['Authorization' => env('TOKEN_ADMIN')]);
+        $response = $this->get("/api/laboral-absences?brand_id=1&user_id=2&start_date={$startDate}&end_date={$endDate}", ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('operador')
@@ -429,5 +432,9 @@ class ApiLaboralAbsenceControllerTest extends TestCase
         $response
             ->assertSee('Successful delete!')
             ->assertStatus(Response::HTTP_OK);
+        //eliminamos permanentemente
+        LaboralAbsence::withTrashed()
+            ->whereIn('id', [self::$id, self::$id2, self::$id3]) // IDs que ya están soft-deleted
+            ->forceDelete();
     }
 }

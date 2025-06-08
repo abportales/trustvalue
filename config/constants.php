@@ -8,4 +8,7 @@ return [
     'enviroment' => [
         'status' => env('APP_ENV', 'local'),
     ],
+    'broadcast' => [
+        'active' => env('BROADCAST_ACTIVE', false),
+    ],
 ];

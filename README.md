@@ -6,6 +6,34 @@ Multi-tenancy project, back-end.
 
 ## Changes
 
+### v25.05.01
+Se optimizan agregan nuevos seeds para ejecutar las pruebas automatizadas en un nuevo ambiente.
+
+#### .env
+se agrega una bandera para que se envien las notificaciones, para pruebas es mejor desactivarlo ya que puede llegar a su maximo y
+empieza a marcar error
+| BROADCAST_ACTIVE=false
+
+#### Custom
+- Time: se encontro que si falla la petición api guardaba null en la DB, ahora tomará el valor del tiempo del servidor
+
+#### Models
+- Evaluation: se agregan validaciones extra para poder agregar registros desde los seeds, sin alterar si flujo normal, se agrega validación para emitir las notificaciones basado en la variable de entorno.
+
+- User: se complementa la validación de time de lado de este modelo.
+
+#### Factories
+Se implementan nuevos factories o cambios para estandarizar las pruebas. (Brand, Region, BranchOffice)
+
+#### Seeders
+Se implementan nuevos seeders o cambios para estandarizar las pruebas. (Brands, Evaluation, LaboralAttedance, Products, Survey, Users.)
+
+#### Requests
+- Se agregan cast del tipo de datos para evitar warnings: Evaluation, LaboralAttendance
+
+#### Test
+- Se cambian ids, nombres a los que hacen referencias las busquedas y fechas para que sean mas dinamicos.
+
 ### v24.04.02
 USERS
 - update: ahora se tiene activo cuando el ambiente es 'local' en el .env imprimir logs en el archivo:

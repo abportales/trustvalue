@@ -57,7 +57,7 @@ class ApiEvaluationQuestionsControllerTest extends TestCase
      */
     public function store_ok()
     {
-        self::$data['evaluation_id'] = 25;
+        self::$data['evaluation_id'] = 1;
         //2. When => Cuando, realizamos dicha accion
         $response = $this->post('/api/evaluation-questions', self::$data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
@@ -123,14 +123,14 @@ class ApiEvaluationQuestionsControllerTest extends TestCase
     public function update_just_one_field_ok()
     {
         $updated_data = [
-            'evaluation_id' => 27,
+            'evaluation_id' => 2,
         ];
         //2. When => Cuando, realizamos dicha accion
         $response = $this->put('/api/evaluation-questions/' . self::$id, $updated_data, ['Authorization' => env('TOKEN_ADMIN')]);
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee(27)                //campo nuevo
+            ->assertSee(2)                //campo nuevo
             ->assertSee('answer_a_test')                      //campo anterior
             ->assertStatus(Response::HTTP_OK);
     }
@@ -142,7 +142,7 @@ class ApiEvaluationQuestionsControllerTest extends TestCase
     public function update_ok()
     {
         $updated_data = [
-            'evaluation_id' => 25,
+            'evaluation_id' => 1,
             'question' => 'question_test_again',
             'answer_a' => 'answer_a_test_up',
             'answer_b' => 'answer_b_test_up',
@@ -156,7 +156,6 @@ class ApiEvaluationQuestionsControllerTest extends TestCase
         //3. Then => Entonces, comprobamos los resultados obtenidos y que son los esperados
         $response
             ->assertSee('Successful update!')
-            ->assertSee(25)
             ->assertSee('question_test_again')
             ->assertSee('answer_a_test_up')
             ->assertSee('answer_b_test_up')

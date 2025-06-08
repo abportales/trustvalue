@@ -15,17 +15,25 @@ class Time
      */
     static function getTime(?string $string_time)
     {
-        //validamos si viene la hora desde el front ya sea de inicio o fin de jornada
         if (isset($string_time)) {
+            // Si el string viene desde el front
             return Carbon::createFromFormat('Y-m-d H:i:s', $string_time);
-        } else {
-            // es porque no proporciono hora el front y debemos sacarla desde un tercero
-            $api_time = Http::get('http://worldtimeapi.org/api/timezone/America/Mexico_City')->json();
-            //extraemos la hora solamente desde el unixtime
-            $hour = date("Y-m-d H:i:s", $api_time['unixtime']);
-            //convertimos esa hora en timestamp con carbon
-            $time = Carbon::createFromFormat("Y-m-d H:i:s", $hour);
-            return $time;
+        }
+
+        try {
+            // Intentamos obtener hora desde la API externa
+            $response = Http::timeout(3)->get('http://worldtimeapi.org/api/timezone/America/Mexico_City');
+
+            if ($response->successful() && isset($response['unixtime'])) {
+                $hour = date("Y-m-d H:i:s", $response['unixtime']);
+                return Carbon::createFromFormat('Y-m-d H:i:s', $hour);
+            }
+
+            // Si la API no devuelve 'unixtime' válido, usamos fallback
+            return Carbon::now('America/Mexico_City');
+        } catch (\Exception $e) {
+            // Si la petición falla por timeout, DNS, etc.
+            return Carbon::now('America/Mexico_City');
         }
     }
 }

@@ -74,7 +74,12 @@ class LaboralAttendance extends Model
             $laboral_attendance = new LaboralAttendance($data);
             $user = $request->user();
             $start_work_day = Time::getTime(data_get($data, 'start_work_day'));
-            self::uniqueAttendance($user->id, $start_work_day);
+            /**
+             * se elimino ya que no permitía reportar asistencia al dia siguiente porque habia dejado una o varias sesiones abiertas
+             * esto era un requisito del cliente, pero en futuras entregas solicito quitarlo
+             * esto a su vez, anula una de las pruebas automatizadas (store_error_duplicate_attendance_employee)
+             */
+            // self::uniqueAttendance($user->id, $start_work_day);
             if ($user->limited_attendance) { //empleado que solo puede registrar una asistencia al día.
                 //si falla esta validacion aborta con un json
                 Geolocation::confirmingEmployeeIsInBranchOffice($user->branch_office, $data['latitude'], $data['longitude'], $title);
@@ -88,7 +93,7 @@ class LaboralAttendance extends Model
                     //obtenemos las sucursales válidas donde puede registrar una asistencia, por su región asignada.
                     $branch_offices = $user->region->branch_offices()->select('id', 'latitude', 'longitude')->get()->toArray();
                 }
-                //basado en las sucursales, valida una ubicacion valida entre ellas y retorna el id de esa sucursal para guardarlo.
+                //basado en las sucursales, valida una ubicacion válida entre ellas y retorna el id de esa sucursal para guardarlo.
                 $laboral_attendance->branch_office_id = Geolocation::confirmingEmployeeIsInRegion($branch_offices, $data['latitude'], $data['longitude'], $title);
             }
             $laboral_attendance->user_id = $user->id;

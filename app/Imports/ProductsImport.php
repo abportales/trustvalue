@@ -30,7 +30,7 @@ class ProductsImport implements ToModel, WithHeadingRow, WithBatchInserts, WithC
          * si la api STORE tiene algún funcionamiento extra reservado para el back, tendremos q invocarla desde aqui
          * y no solamente crear el registro e incertarlo directo.
          */
-        return new Product([
+        return new Product([ 
             'brand_id' => $this->brands[$row['nombre_marca']],
             'name' => $row['nombre_producto'],
             'price' => $row['precio'],
