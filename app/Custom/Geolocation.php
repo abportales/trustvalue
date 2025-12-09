@@ -62,6 +62,7 @@ class Geolocation
         }
         // si no salio en el ciclo anterior, es porque no esta dentro de ninguna sucursal válida de esa region y abortara la ejecución
         ErrorRequest::genericErrors(["No se puede registrar la petición, debes estar al menos a {$allowed_radius}mts. de una sucursal perteneciente a tu región/marca"], $title);
+        return 0;
     }
 
     /**
